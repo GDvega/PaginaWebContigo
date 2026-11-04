@@ -1,0 +1,16 @@
+.git
+.runtime
+.vercel
+**/node_modules
+**/target
+**/__pycache__
+frontend/dist
+output
+outputs
+tmp
+tools
+docs
+documentacion
+movil
+**/.env.local
+**/.env.*.local

@@ -106,4 +106,7 @@ documentacion/
 /tools/apf3/__pycache__/
 *.inspect.ndjson
 /.runtime/
+.vercel/
 
+.env*
+!.env.example

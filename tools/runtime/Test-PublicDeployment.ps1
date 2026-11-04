@@ -1,5 +1,5 @@
 param(
-    [string]$FrontendUrl = 'https://hombre-maquina-apliacion-contigo.vercel.app',
+    [string]$FrontendUrl = 'https://paginawebcontigo.vercel.app',
     [string]$ApiBaseUrl,
     [string]$EvidencePath = 'output/apf3/evidence/current-2026-11-03/public-deployment.json'
 )
@@ -19,7 +19,7 @@ $report = [ordered]@{
 try {
     $login = Invoke-WebRequest -Uri ($FrontendUrl.TrimEnd('/') + '/login') -UseBasicParsing -TimeoutSec 20
     $report.frontendHttpStatus = [int]$login.StatusCode
-    $health = Invoke-WebRequest -Uri ($api + '/health') -UseBasicParsing -TimeoutSec 20
+    $health = Invoke-WebRequest -Uri ($api + '/health') -UseBasicParsing -TimeoutSec 60
     $report.healthHttpStatus = [int]$health.StatusCode
     $report.healthContentType = [string]$health.Headers['Content-Type']
     try { $payload = $health.Content | ConvertFrom-Json } catch { $payload = $null }

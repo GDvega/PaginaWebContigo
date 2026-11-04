@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-11-04T17:39:35.9398066Z",
+  "frontendUrl": "https://paginawebcontigo.vercel.app",
+  "apiBaseUrl": "https://paginawebcontigo.vercel.app/api/v1",
+  "method": "Consulta HTTP del acceso y salud JSON de API. Sin credenciales ni inicio de sesión público.",
+  "complete": true,
+  "frontendHttpStatus": 200,
+  "healthHttpStatus": 200,
+  "healthContentType": "application/json",
+  "health": {
+    "status": "UP",
+    "storage": "postgresql"
+  },
+  "limitation": "La salud disponible no sustituye comprobar autenticación, tareas y sincronización en la publicación."
+}

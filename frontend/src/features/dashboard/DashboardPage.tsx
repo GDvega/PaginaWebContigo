@@ -22,6 +22,6 @@ export function DashboardPage() {
   return <PatientData>{view=><div className={styles.page} data-testid="caregiver-dashboard">
     <header className={styles.pageHeading}><div><p className={styles.eyebrow}>Seguimiento diario</p><h1>Resumen del día</h1><p className={styles.introduction}>Lo importante para acompañar a {view.patient.fullName.split(' ')[0]}.</p></div><div className={styles.pageActions}><span><CalendarDays size={17} aria-hidden="true" />{today}</span><button type="button" disabled={refreshing} onClick={()=>void refresh()}><RefreshCw size={17} aria-hidden="true" className={refreshing?styles.spinner:undefined} />{refreshing?'Actualizando…':'Actualizar'}</button></div></header>
     <p role="status" className={result?styles.refreshResult:'sr-only'}>{result}</p>
-    <PatientSummary key={view.patient.id} view={view} />
+    <PatientSummary key={view.patient.id} view={view} showSosAlerts={false} />
   </div>}</PatientData>;
 }

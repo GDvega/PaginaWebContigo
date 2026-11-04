@@ -32,7 +32,7 @@ export function PatientAppContent({ actor, patientId, onLogout }: { actor: User;
   useEffect(() => { if (confirmation) confirmationRef.current?.focus(); }, [confirmation]);
 
   const appTools = <><div className={styles.appHeader}><div className={styles.brand}><span className={styles.brandIcon} aria-hidden="true"><HeartHandshake size={23} /></span><div><strong>CONTIGO</strong><small>Mi cuidado diario</small></div></div>{onLogout && <button type="button" className={styles.logout} onClick={onLogout} aria-label="Salir de CONTIGO"><LogOut size={16} aria-hidden="true" />Salir</button>}</div><ReadingOptions placement="patient" /></>;
-  if (query.error || !query.data) return <div className="patient-app">{appTools}<div className={styles.sosBar}><PatientHelp actor={actor} patientId={patientId} voice={false} /></div><div className="patient-body p-4"><Notice error={!!query.error}>{query.error?.message || 'Cargando tu información…'}{query.error && <button className="btn-secondary mt-3 min-h-11" onClick={() => void query.refetch()}>Reintentar</button>}</Notice></div></div>;
+  if (query.error || !query.data) return <div className="patient-app">{appTools}<div className={styles.sosBar}><PatientHelp actor={actor} patientId={patientId} /></div><div className="patient-body p-4"><Notice error={!!query.error}>{query.error?.message || 'Cargando tu información…'}{query.error && <button className="btn-secondary mt-3 min-h-11" onClick={() => void query.refetch()}>Reintentar</button>}</Notice></div></div>;
 
   const view = query.data;
   const next = view.today.find(dose => dose.status === 'PENDING' || dose.status === 'UNCONFIRMED');
@@ -50,7 +50,7 @@ export function PatientAppContent({ actor, patientId, onLogout }: { actor: User;
     <a className="sr-only focus:not-sr-only focus:p-3 focus:bg-white" href={`#${contentId}`} onClick={() => heading.current?.focus()}>Ir al contenido del paciente</a>
     {appTools}
     <div className={styles.sosBar}>
-      <PatientHelp actor={actor} patientId={patientId} voice={view.settings.voiceGuideEnabled} />
+      <PatientHelp actor={actor} patientId={patientId} />
     </div>
     <div ref={body} id={contentId} className="patient-body p-3.5 sm:p-4 space-y-5" role="region" aria-label="Medicamentos, mediciones y citas del paciente">
       <header className={styles.greeting}>

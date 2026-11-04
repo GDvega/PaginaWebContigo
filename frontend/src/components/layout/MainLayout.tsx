@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { LinkPatientModal } from '../../features/onboarding/LinkPatientModal';
-import { SupportInbox } from '../../features/support/SupportInbox';
+import { SosAlertInbox } from '../../features/sos/SosAlertInbox';
 import styles from './CaregiverLayout.module.css';
 import { caregiverPageName } from './caregiverNavigation';
 
@@ -33,7 +33,7 @@ export function MainLayout() {
         onToggleMenu={() => setMenuOpen(value => !value)} menuButtonRef={menuButton} />
       <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
       <main id="main-content" tabIndex={-1} className={styles.main}>
-        <div className={styles.content}><nav className={styles.breadcrumb} aria-label="Ubicación actual"><Link to="/dashboard">Mi panel</Link><ChevronRight size={15} aria-hidden="true" /><span aria-current="page">{caregiverPageName(pathname)}</span></nav><SupportInbox /><Outlet /></div>
+        <div className={styles.content}><nav className={styles.breadcrumb} aria-label="Ubicación actual"><Link to="/dashboard">Mi panel</Link><ChevronRight size={15} aria-hidden="true" /><span aria-current="page">{caregiverPageName(pathname)}</span></nav><SosAlertInbox /><Outlet /></div>
       </main>
       <LinkPatientModal isOpen={isLinkModalOpen} onClose={() => setIsLinkModalOpen(false)} />
     </div>

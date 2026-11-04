@@ -21,6 +21,10 @@ export function createDemoService(actor: User, repository: DemoRepository = demo
     patients: () => transaction(state => state.patients.filter(p => {
       try { authorize(state, actor, p.id); return true; } catch { return false; }
     })),
+    alerts: patientId => transaction(state => {
+      authorize(state, actor, patientId);
+      return state.alerts.filter(alert => alert.patientId === patientId);
+    }),
     view: patientId => transaction(state => {
       const patient = authorize(state, actor, patientId);
       const scope = <T extends { patientId: string }>(values: T[]) => values.filter(v => v.patientId === patientId);

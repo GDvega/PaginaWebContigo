@@ -153,6 +153,15 @@ describe('httpService (Strict API Mode without Silent Mocks)', () => {
     expect(body.operationId).toBe('op-stock-1');
   });
 
+  it('loads alerts for the requested patient with cancellation support', async () => {
+    const controller = new AbortController();
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] });
+    global.fetch = mockFetch;
+    expect(await createHttpService().alerts('pat / 1', controller.signal)).toEqual([]);
+    expect(mockFetch.mock.calls[0][0]).toBe(`${ENV.API_BASE_URL}/patients/pat%20%2F%201/alerts`);
+    expect(mockFetch.mock.calls[0][1].signal).toBe(controller.signal);
+  });
+
   it('registers an optional written SOS message with its operationId', async () => {
     const mockFetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ id: 'alert-written' }) });
     global.fetch = mockFetch;

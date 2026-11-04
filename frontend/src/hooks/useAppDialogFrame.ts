@@ -28,7 +28,10 @@ export function useAppDialogFrame(reference: RefObject<HTMLDialogElement>, open:
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
     const containKeyboard = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
-      const controls = [...dialog.querySelectorAll<HTMLElement>('button, input, textarea, select, summary, a[href], [tabindex]')].filter(element => element.tabIndex >= 0 && !element.hasAttribute('disabled') && element.getClientRects().length > 0);
+      const collapsedSections = [...dialog.querySelectorAll('details:not([open])')];
+      const controls = [...dialog.querySelectorAll<HTMLElement>('button, input, textarea, select, summary, a[href], [tabindex]')].filter(element =>
+        element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0 &&
+        !collapsedSections.some(section => section.contains(element) && !section.querySelector(':scope > summary')?.contains(element)));
       const first = controls[0], last = controls[controls.length - 1];
       if (first && last && event.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement as HTMLElement))) { event.preventDefault(); last.focus(); }
       else if (first && last && !event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }

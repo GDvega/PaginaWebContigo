@@ -28,6 +28,7 @@ async function fetchApi<T>(path: string, options: RequestInit = {}): Promise<T> 
 export function createHttpService(): ContigoService {
   return {
     patients: () => fetchApi<Patient[]>('/patients'),
+    alerts: (patientId, signal) => fetchApi<AlertEvent[]>(`/patients/${encodeURIComponent(patientId)}/alerts`, { signal }),
 
     view: async (patientId: string) => {
       const [view, clinicalSync] = await Promise.all([

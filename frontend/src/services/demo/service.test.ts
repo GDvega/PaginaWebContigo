@@ -21,6 +21,8 @@ describe('aislamiento de pacientes y permisos', () => {
     expect((await patient.patients()).map(p => p.id)).toEqual([patientId]);
     expect(await unlinked.patients()).toEqual([]);
     expect(await caregiver.patients()).toHaveLength(2);
+    expect(await caregiver.alerts(patientId)).toEqual([]);
+    await expect(rosa.alerts(patientId)).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(patient.view('pat_002')).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(unlinked.view(patientId)).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });

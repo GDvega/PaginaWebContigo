@@ -1,9 +1,0 @@
-﻿{
-    "extractedAt":  "2026-11-02T20:26:52.5171461Z",
-    "source":  "%TEMP%/contigo-apf3-nvda/logs/nvda-session.log",
-    "sourceSha256":  "B63E6A7286738BA9D1E17B1944ED7A7E3D1EFD0B919620A2B4BC1FB8866F3161",
-    "speakingRecords":  63,
-    "method":  "Exact original Speaking lines and preceding timestamps; no DOM or invented speech text",
-    "privacy":  "Full log stays in isolated TEMP; export reviewed to contain only local demo and NVDA startup speech",
-    "limitation":  "Technical traversal by agent, not a participant session, not proof of acoustic usability or complete AA compliance"
-}

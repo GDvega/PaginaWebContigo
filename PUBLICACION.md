@@ -40,10 +40,10 @@ vercel promote <URL-del-despliegue-verificado> --scope gdvegas-projects
 
 Comprobar después el dominio público sin credenciales de Vercel. La salud esperada es JSON con `status=UP` y `storage=postgresql`. El script `tools/runtime/Test-PublicDeployment.ps1` realiza esa comprobación HTTP. Para conservar una evidencia nueva, indicar su ruta con `-EvidencePath`.
 
-## Verificación del 4 de noviembre de 2026
+## Verificación después de publicar
 
-El despliegue `dpl_BeZh69xswFoRtt6hKk3u9Hwey53g`, del commit `180247165596e58fca3c5a7a82e5eb45d32a72e3`, pasó doce comprobaciones sobre el dominio público. Se verificaron las rutas, el inicio de sesión desde la interfaz para paciente y cuidador, los datos clínicos sincronizados, el aislamiento entre pacientes, el SOS visible en el dashboard, los mensajes en ambos sentidos, la ampliación del tiempo y la finalización persistida. El aviso generado por la prueba quedó reconocido y conservado en el historial.
+Comprobar login, rutas directas de paciente y cuidador, datos sincronizados y autorización por paciente. En el flujo SOS actual, una pulsación registra una alerta con paciente y hora. La confirmación muestra una estimación simulada de 15–20 minutos. El dashboard debe recibirla también cuando sus actualizaciones ordinarias estén en pausa. No hay chat ni audio de atención en este flujo.
 
-El audio WebRTC recibió paquetes en ambos sentidos con micrófonos sintéticos de Chrome y dos contextos separados en un mismo equipo. La verificación de hardware y redes diferentes queda pendiente. La clínica pertenece al escenario académico y requiere un usuario del dashboard conectado para responder.
+La prueba de integración del [SOS](SOS.md) puede apuntar al dominio público mediante `CONTIGO_VERIFY_URL`. Usa cuentas sintéticas y genera alertas de demostración, por lo que debe ejecutarse únicamente en el entorno previsto.
 
-El informe técnico y las capturas están en `output/vercel-public-2026-11-04/`. La ejecución local sigue disponible mediante `tools/runtime/Start-Project.ps1`, con los puertos 3001, 8081 y 55432.
+Los scripts guardan resultados y capturas en `output/`, excluido de Git. Subir un commit a GitHub no acredita por sí mismo que Vercel haya publicado esa versión: comprobar el despliegue y el dominio después de actualizarlo. La ejecución local sigue disponible mediante `tools/runtime/Start-Project.ps1`, con los puertos 3001, 8081 y 55432.

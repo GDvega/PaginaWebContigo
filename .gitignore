@@ -98,7 +98,28 @@ movil/ios/Podfile.lock
 docs/
 documentacion/
 
-# Intermediarios de comprobación del APF3 (conservar evidencias finales)
+# Resultados generados y materiales académicos (solo en local)
+/output/
+/outputs/
+/README_APF3.md
+/SOS_EN_VIVO.md
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xlsx
+*.zip
+/tools/apf3/build_deliverables_*
+/tools/apf3/current_delivery_*
+/tools/apf3/package_delivery.py
+/tools/apf3/report-*/
+/tools/apf3/presentacion-*/
+/tools/apf3/wcag-audit-2026-11-04/build-report.py
+/tools/apf3/wcag-audit-2026-11-04/office/
+/tools/apf3/wcag-audit-2026-11-04/package.py
+
+# Intermediarios de comprobación
 /tmp/
 /output/apf3/qa/
 /output/**/qa/

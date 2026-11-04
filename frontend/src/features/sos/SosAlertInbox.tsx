@@ -41,9 +41,9 @@ export function SosAlertInbox() {
       <div><h2 id={`${id}-title`}>Alertas SOS</h2><p role="status">{alerts.length ? `${alerts.length} ${alerts.length === 1 ? 'solicitud de auxilio' : 'solicitudes de auxilio'}` : query.isPending && patients.length ? 'Comprobando alertas…' : 'Sin solicitudes de auxilio pendientes'}</p></div>
     </div>
     {query.error && <div role="alert" className={styles.error}><p>No se pudo actualizar las alertas SOS.</p><button type="button" onClick={() => void query.refetch()}>Volver a comprobar</button></div>}
-    {alerts.length > 0 && <ul className={styles.list} aria-live="polite" aria-relevant="additions">{alerts.map(alert => <li key={alert.id} data-testid="sos-alert" data-alert-id={alert.id}>
+    <ul className={styles.list} aria-live="polite" aria-relevant="additions">{alerts.map(alert => <li key={alert.id} data-testid="sos-alert" data-alert-id={alert.id}>
       <ShieldAlert size={24} aria-hidden="true" />
       <div><strong>{alert.patientName || patients.find(patient => patient.id === alert.patientId)?.fullName || 'Paciente'}</strong><p>Solicitó auxilio con el botón SOS.</p><time dateTime={alert.timestamp}>Solicitado el {formatSosTimestamp(alert.timestamp)}</time></div>
-    </li>)}</ul>}
+    </li>)}</ul>
   </section>;
 }

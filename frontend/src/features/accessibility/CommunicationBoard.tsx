@@ -98,8 +98,8 @@ export function CommunicationBoard({ speechEnabled = true }: { speechEnabled?: b
         </header>
         <div className={styles.body} data-dialog-scroll-body>
           {showMessage ? <section className={styles.presentation} aria-labelledby={`${id}-display-title`}>
-            <div className={styles.messageLabel}><MessageSquareText size={18} aria-hidden="true" /><h3 ref={messageHeading} id={`${id}-display-title`} tabIndex={-1}>Mi mensaje</h3></div>
-            <p className={styles.largeMessage}>{message.trim()}</p>
+            <div className={styles.messageLabel}><MessageSquareText size={18} aria-hidden="true" /><h3 ref={messageHeading} id={`${id}-display-title`} tabIndex={-1} aria-describedby={`${id}-display-message`}>Mi mensaje</h3></div>
+            <p id={`${id}-display-message`} className={styles.largeMessage}>{message.trim()}</p>
           </section> : <>
             <fieldset className={styles.phrases}>
               <legend>Frases rápidas</legend>

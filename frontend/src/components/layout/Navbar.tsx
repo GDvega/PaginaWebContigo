@@ -1,6 +1,6 @@
 import { RefObject } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { HeartHandshake, LogOut, Link2, Menu, X, ChevronDown, UserRound } from 'lucide-react';
+import { HeartHandshake, LogOut, Link2, Menu, X, ChevronDown, UserRound, Settings2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePatient } from '../../context/PatientContext';
 import { ReadingOptions } from './ReadingOptions';
@@ -42,6 +42,7 @@ export function Navbar({ onOpenLinkModal, menuOpen, onToggleMenu, menuButtonRef 
         <div className={styles.accountOptions}>
           <div className={styles.accountIdentity}><strong>{user?.name}</strong><span>{user ? roleNames[user.role] : 'Usuario'}</span></div>
           {isCaregiver && <button type="button" className={styles.linkButton} data-testid="link-patient" onClick={onOpenLinkModal}><Link2 size={18} aria-hidden="true" /><span>Vincular paciente</span></button>}
+          <Link to="/settings" className={styles.linkButton} onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}><Settings2 size={18} aria-hidden="true" /><span>Preferencias</span></Link>
           <button type="button" className={styles.logoutButton} data-testid="btn-logout" onClick={() => { logout(); navigate('/login'); }}>
             <LogOut size={19} aria-hidden="true" /><span>Cerrar sesión</span>
           </button>

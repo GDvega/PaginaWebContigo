@@ -64,11 +64,11 @@ function SosRequest({ actor, patientId }: Props) {
       <h2 ref={heading} tabIndex={-1} id={`${id}-title`}>{alert ? 'SOS enviado' : error ? 'No se pudo enviar el SOS' : 'Enviando SOS…'}</h2>
       <p id={`${id}-description`} className={styles.description}>{alert ? 'Tu solicitud de auxilio quedó registrada para la clínica y su panel de atención.' : error ? 'La solicitud no está confirmada. Puedes volver a intentarlo.' : 'Estamos registrando tu solicitud de auxilio.'}</p>
       {busy && <p role="status" className={styles.status}>Enviando la alerta…</p>}
-      {alert && <div role="status" className={styles.confirmation} data-testid="sos-confirmation">
+      <div role="status" aria-atomic="true" className={styles.confirmation} data-testid="sos-confirmation">{alert && <>
         <p className={styles.requestTime}>Solicitado el <time dateTime={alert.timestamp}>{formatSosTimestamp(alert.timestamp)}</time></p>
         <div className={styles.arrival}><Ambulance size={29} aria-hidden="true" /><div><span>Tiempo estimado de ambulancia</span><strong>{DEMO_AMBULANCE_ESTIMATE}</strong></div></div>
         <p className={styles.demoNote}>Estimación simulada. Esta demostración no moviliza una ambulancia real.</p>
-      </div>}
+      </>}</div>
       {error && <div role="alert" className={styles.error}><p>{error}</p><button type="button" disabled={busy} onClick={() => void requestHelp()}>Reintentar envío</button></div>}
       <button type="button" className={styles.back} data-testid="sos-close" disabled={busy} onClick={close}>{alert ? 'Entendido' : 'Volver'}</button>
     </dialog>

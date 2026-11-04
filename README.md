@@ -1,5 +1,9 @@
 ﻿# CONTIGO — clínica ficticia y seguimiento del paciente
 
+**Sitio web:** [paginawebcontigo.vercel.app](https://paginawebcontigo.vercel.app)
+
+Este repositorio contiene el código de la aplicación, pruebas, configuración de despliegue e instrucciones técnicas. Los materiales de exposición y los resultados generados se conservan fuera del control de versiones.
+
 El proyecto funciona con **dos bases PostgreSQL independientes**. `san_pablo_clinic` representa una clínica ficticia y conserva historia clínica, diagnósticos, recetas y citas. `contigo_db` guarda la información importada, usuarios y vínculos, respuestas de toma, mediciones domésticas, existencias y auditoría de CONTIGO.
 
 La app web del paciente y el dashboard del cuidador usan la misma API central. Funcionan desde navegadores y dispositivos distintos; no dependen de compartir IndexedDB. Todos los pacientes, profesionales y documentos del caso son sintéticos. No existe una conexión con una institución real.
@@ -17,13 +21,13 @@ flowchart LR
 
 ## Herramientas de acceso y comunicación
 
-El acceso público tiene una navegación compartida entre landing y login, enlaces al portal clínico y retorno al inicio. El login concentra el formulario en una sola acción; las cuentas de prueba están en un desplegable. Los enlaces por perfil preparan el acceso correspondiente. Una sesión abierta permite continuar, y el historial conserva la posición del landing. Las comprobaciones están en [acceso y navegación pública](output/public-navigation-2026-11-03/README.md).
+El acceso público tiene una navegación compartida entre landing y login, enlaces al portal clínico y retorno al inicio. El login concentra el formulario en una sola acción; las cuentas de prueba están en un desplegable. Los enlaces por perfil preparan el acceso correspondiente. Una sesión abierta permite continuar, y el historial conserva la posición del landing.
 
 En la app del paciente, «Opciones de lectura», «Comunicarme», el SOS y la salida están dentro de la pantalla móvil. En el dashboard las ayudas están integradas en su cabecera. «Comunicarme» ofrece frases rápidas, mensaje grande, respuesta escrita de una persona cercana y voz opcional; la conversación se borra al cerrar o cambiar de página. Las preferencias permiten modo sin sonido, vibración opcional, controles más grandes, menos animaciones, alto contraste y texto ampliado.
 
-La vista paciente prioriza medicamento, dosis, hora, instrucciones y respuesta; los detalles clínicos se despliegan cuando se necesitan. El dashboard reúne tomas del día, última medición y cita próxima; muestra los avisos críticos completos y separa los pendientes adicionales. Su menú indica la sección actual, permite volver al inicio y conserva el paciente al navegar. La revisión más reciente está en [navegación y presentación del dashboard](output/dashboard-ux-2026-11-03/README.md); los antecedentes se conservan en [integración inclusiva de la app](output/inclusive-app-2026-11-03/README.md).
+La vista paciente prioriza medicamento, dosis, hora, instrucciones y respuesta; los detalles clínicos se despliegan cuando se necesitan. El dashboard reúne tomas del día, última medición y cita próxima; muestra los avisos críticos completos y separa los pendientes adicionales. Su menú indica la sección actual, permite volver al inicio y conserva el paciente al navegar.
 
-En modo API, «SOS · Pedir ayuda» registra la solicitud con el primer toque y la muestra en el dashboard de las cuentas autorizadas. Una persona acepta atender y puede conversar por texto o audio WebRTC con el paciente. El micrófono requiere una acción explícita en ambos extremos. La clínica es ficticia; no se contactan servicios de emergencia. Consulta [cómo probar el SOS en vivo](SOS_EN_VIVO.md). En modo offline se conserva el aviso local de prueba, sin llamadas ni conversación remota. Los registros anteriores de comunicación accesible se conservan como antecedentes de su versión.
+En modo API, «SOS · Pedir auxilio» registra la solicitud con el primer toque. La confirmación muestra la hora y una estimación simulada de 15–20 minutos. El dashboard de las cuentas autorizadas muestra el paciente y la hora de solicitud. El reintento conserva el identificador para evitar duplicados. En modo offline, la alerta se guarda solo en el dispositivo. El SOS no incluye chat ni llamadas y no moviliza ambulancias reales. Consulta el [flujo y las pruebas del SOS](SOS.md).
 
 ## Caso de Dacio Ramos
 
@@ -42,6 +46,7 @@ Desde esta carpeta:
 
 ```powershell
 npm.cmd ci --prefix frontend
+Copy-Item frontend/.env.example frontend/.env
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/runtime/Start-Project.ps1 -Rebuild
 ```
 
@@ -68,7 +73,7 @@ Para abrir la app en un teléfono conectado a la misma red, usar `http://IP-DE-E
 | Paciente Rosa | `rosa@contigo.example` | `Contigo2026!` |
 | Administrador de importación clínica | `admin@contigo.example` | `Contigo2026!` |
 
-El modo de proyecto usa `VITE_USE_MOCKS=false` y `VITE_API_BASE_URL=/api/v1`, ya configurados en `frontend/.env`. Si la API no está disponible, se muestra el error; no se sustituyen los datos por mocks. El modo offline anterior puede activarse explícitamente con `VITE_USE_MOCKS=true` y es independiente de las bases centrales.
+El modo de proyecto usa `VITE_USE_MOCKS=false` y `VITE_API_BASE_URL=/api/v1`. Al instalar, copia `frontend/.env.example` a `frontend/.env`; conserva tu configuración local en los siguientes arranques. Si la API no está disponible, se muestra el error; no se sustituyen los datos por mocks. El modo offline anterior puede activarse explícitamente con `VITE_USE_MOCKS=true` y es independiente de las bases centrales.
 
 Las contraseñas de PostgreSQL y el secreto JWT se generan localmente en `.runtime/local-config.json`, excluido de Git. Los datos persistentes están en `.runtime/postgres-data`. El lanzador puede recibir `-JavaHomePath` y `-MavenCommand`; `Start-Database.ps1` admite `-PostgresBin` o `CONTIGO_PG_BIN` si se dispone de otra instalación de PostgreSQL.
 
@@ -128,4 +133,4 @@ node tools/runtime/verify-integration.mjs
 
 La prueba integrada utiliza cuentas sintéticas, registra una medición y una respuesta de toma cuando hay dosis pendientes cuyo horario ya llegó, comprueba los datos directamente en PostgreSQL, los permisos y la actualización entre dos navegadores aislados. Modifica temporalmente una indicación de prueba en la clínica para comprobar la propagación y la restaura incrementando su versión. Su recibo y capturas se guardan en `output/integration/`. No debe ejecutarse sobre datos ajenos al caso sintético de este proyecto.
 
-Los documentos del avance APF3 están en `output/apf3/`. Las capturas y auditorías de etapas anteriores describen la interfaz y el modo de datos de sus respectivas fechas; no son evidencia de esta integración posterior.
+Las [herramientas de comprobación de accesibilidad](tools/apf3/README.md) generan resultados locales en `output/`, excluido de Git. La configuración y actualización del alojamiento se describen en [Publicación](PUBLICACION.md).

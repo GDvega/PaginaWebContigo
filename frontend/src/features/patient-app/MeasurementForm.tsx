@@ -100,11 +100,11 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
       <p ref={savedMessage} tabIndex={-1} role="status" className="font-semibold text-emerald-900">Medición guardada. Tu cuidador ya puede consultarla.</p>
       <button type="button" className={`btn-secondary ${styles.fullButton}`} onClick={() => { setSaved(false); requestAnimationFrame(() => setFocus(type === 'weight' ? 'weight' : 'systolic')); }}>Registrar otra medición</button>
     </div> : review ? <div className={styles.review} data-testid="measurement-review">
-      <div><h4 ref={reviewHeading} tabIndex={-1} className={styles.reviewTitle}>¿Los valores son correctos?</h4>
+      <div><h4 ref={reviewHeading} tabIndex={-1} className={styles.reviewTitle} aria-describedby={`${prefix}-review-values`}>¿Los valores son correctos?</h4>
       <p className={styles.subtitle}>Compáralos con la pantalla de tu equipo.</p></div>
-      <div className={styles.reading}>
+      <div className={styles.reading} id={`${prefix}-review-values`}>
         <p className="font-semibold">{review.type === 'pressure' ? 'Presión arterial' : 'Peso'}</p>
-        <p className="text-3xl font-bold tabular-nums">{review.type === 'pressure' ? `${review.systolic} / ${review.diastolic}` : review.weight}<span className="block text-base font-normal">{review.type === 'pressure' ? 'mmHg' : 'kg'}</span></p>
+        <p className="text-3xl font-bold tabular-nums">{review.type === 'pressure' ? <><span className="sr-only">Sistólica </span>{review.systolic}<span aria-hidden="true"> / </span><span className="sr-only">, diastólica </span>{review.diastolic}</> : review.weight}<span className="block text-base font-normal">{review.type === 'pressure' ? 'mmHg' : 'kg'}</span></p>
         {review.type === 'pressure' && <p>{review.pulse.trim() ? `Pulso: ${review.pulse} latidos/min` : 'Pulso: no registrado'}</p>}
       </div>
       <button type="button" className={`btn-primary ${styles.fullButton}`} disabled={action.busy} data-testid="btn-confirm-vitals" onClick={() => void submit(review)}>{action.busy ? 'Guardando…' : 'Guardar medición'}<Check size={18} aria-hidden="true" /></button>

@@ -31,6 +31,8 @@ export function AppRoutes() {
     <Route path="/accesibilidad" element={<Navigate to="/accessibility" replace />} />
     <Route path="/clinic" element={<ClinicPortalPage />} /><Route path="/landing" element={<ContigoLandingPage />} /><Route path="/" element={<Navigate to="/clinic" replace />} />
     <Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} />
+    <Route path="/clinic/patient-app" element={<Navigate to="/patient-app" replace />} />
+    <Route path="/clinic/demo/patient-lab" element={<Navigate to="/demo/patient-lab" replace />} />
     <Route path="/patient-app/*" element={<ProtectedRoute patient><PatientAppPage /></ProtectedRoute>} />
     <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
       <Route path="/dashboard" element={<DashboardPage />} /><Route path="/medications" element={<MedicationsPage />} />

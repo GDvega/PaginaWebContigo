@@ -10,4 +10,4 @@ WORKDIR /app
 COPY --from=build /build/target/contigo-backend-1.0.0.jar /app/contigo.jar
 ENV PORT=8080 SERVER_ADDRESS=0.0.0.0
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/contigo.jar"]
+ENTRYPOINT ["java", "-XX:TieredStopAtLevel=1", "-jar", "/app/contigo.jar"]

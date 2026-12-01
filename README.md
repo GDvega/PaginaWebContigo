@@ -113,6 +113,17 @@ El `docker-compose.yml` original conserva una alternativa de infraestructura bá
 
 ## Verificación
 
+La experiencia v4 adapta la app del paciente al ancho del dispositivo. La medición ofrece «Paso a paso» y «Todos los campos», con los mismos valores, validación y revisión antes de guardar. El gesto horizontal es opcional y tiene botones equivalentes. Los enlaces antiguos `/clinic/patient-app` y `/clinic/demo/patient-lab` conducen al acceso de paciente; ya no dependen del laboratorio de mocks. `/privacy` explica los datos compartidos y los límites del proyecto.
+
+Las decisiones de interfaz están en [DESIGN.md](DESIGN.md). Las pruebas de navegador están en `frontend/e2e/final.spec.ts`; se ejecutan con la aplicación y la API local activas y Google Chrome instalado:
+
+```powershell
+npm.cmd run test:e2e --prefix frontend
+npm.cmd run test:e2e:report --prefix frontend
+```
+
+Playwright verifica móvil, tableta y escritorio emulados, rutas, teclado, ampliación del texto, contraste mediante axe, estados vacíos, fallo de red y recuperación. Incluye una alerta SOS y una medición sintéticas que se escriben realmente en la base local, y pruebas de respuesta de toma con datos interceptados. Los resultados identifican esas dos clases de evidencia. `CONTIGO_TEST_URL` permite cambiar el destino; no ejecutar la suite completa contra datos reales. Las capturas, trazas y el informe HTML se guardan en `output/final-2026-12-01`, excluido de Git. La emulación no acredita un dispositivo físico, un lector de pantalla ni una validación con participantes.
+
 ```powershell
 # Frontend
 npm.cmd test --prefix frontend

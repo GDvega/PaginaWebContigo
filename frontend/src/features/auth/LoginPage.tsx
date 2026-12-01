@@ -1,4 +1,4 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, Eye, EyeOff, Loader2, UserRound } from 'lucide-react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +12,12 @@ const accounts = DEMO_USERS.filter(user => user.id !== 'caregiver_unlinked');
 export function LoginPage() {
   const { user, enterDemo, login, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const destination = (role: string) => {
+    const requested: unknown = location.state?.from;
+    const allowed = role === 'ROLE_PATIENT' ? ['/patient-app'] : ['/dashboard', '/medications', '/vitals', '/appointments', '/clinical-profile', '/reports', '/settings'];
+    return typeof requested === 'string' && allowed.includes(requested) ? requested : role === 'ROLE_PATIENT' ? '/patient-app' : '/dashboard';
+  };
   const [params] = useSearchParams();
   const initialAccount = accounts.find(account => account.id === params.get('cuenta')) ?? accounts.find(account => account.id === 'caregiver_demo')!;
   const [email, setEmail] = useState(initialAccount.email);
@@ -37,10 +43,10 @@ export function LoginPage() {
         const account = accounts.find(value => value.email.toLowerCase() === email.trim().toLowerCase());
         if (!account) throw new Error('Elige una de las cuentas de prueba disponibles para el modo sin conexión.');
         const actor = enterDemo(account.id);
-        if (active.current) navigate(actor.role === 'ROLE_PATIENT' ? '/patient-app' : '/dashboard', { replace:true });
+        if (active.current) navigate(destination(actor.role), { replace:true });
       } else {
         const actor = await login(email, password);
-        if (active.current) navigate(actor.role === 'ROLE_PATIENT' ? '/patient-app' : '/dashboard', { replace:true });
+        if (active.current) navigate(destination(actor.role), { replace:true });
       }
     } catch (cause) { if (active.current) setError(cause instanceof Error ? cause.message : 'No se pudo iniciar sesión. Vuelve a intentarlo.'); }
     finally { pending.current = false; if (active.current) setLoading(false); }

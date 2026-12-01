@@ -8,7 +8,7 @@ export function RouteAccessibility() {
     let observer: MutationObserver | undefined;
     const prepare = () => {
       const visible = (element: HTMLElement) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
-      const publicPage = ['/landing', '/login', '/clinic', '/accessibility', '/register'].includes(pathname);
+      const publicPage = ['/landing', '/login', '/clinic', '/accessibility', '/privacy', '/register'].includes(pathname);
       const main = publicPage ? [...document.querySelectorAll<HTMLElement>('main[data-page-path]')].find(element => element.dataset.pagePath === pathname && visible(element)) : [...document.querySelectorAll<HTMLElement>('main')].find(visible);
       if (!main) return;
       main.id = 'main-content';

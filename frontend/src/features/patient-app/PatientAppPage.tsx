@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { PatientAppContent } from './PatientAppContent';
-import { PhoneDeviceFrame } from '../../components/simulator/PhoneDeviceFrame';
 import styles from './PatientShell.module.css';
 
 export function PatientAppPage() {
@@ -20,9 +19,9 @@ export function PatientAppPage() {
 
   return (
     <main className={styles.previewPage}>
-      <PhoneDeviceFrame width={430} fitViewport>
+      <div className={styles.responsiveApp}>
         <PatientAppContent key={user.id} actor={user} patientId={user.patientId} onLogout={logout} />
-      </PhoneDeviceFrame>
+      </div>
     </main>
   );
 }

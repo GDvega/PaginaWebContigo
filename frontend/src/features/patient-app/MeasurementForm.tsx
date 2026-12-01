@@ -21,13 +21,16 @@ const fieldLabels: Record<MeasurementField, string> = {
 };
 
 export function MeasurementForm({ actor, patientId }: { actor: User; patientId: string }) {
-  const { register, handleSubmit, reset, control, setFocus, setValue, clearErrors, formState: { errors } } = useForm<FormInput>({
+  const { register, handleSubmit, reset, control, setFocus, setValue, trigger, clearErrors, formState: { errors } } = useForm<FormInput>({
     resolver: zodResolver(measurementFormInput), defaultValues: { type: 'pressure', ...blank },
   });
   const type = useWatch({ control, name: 'type' });
   const pulse = useWatch({ control, name: 'pulse' });
   const [saved, setSaved] = useState(false);
   const [review, setReview] = useState<FormInput | null>(null);
+  const [guided, setGuided] = useState(true);
+  const [step, setStep] = useState(0);
+  const swipe = useRef<{x: number; y: number} | null>(null);
   const action = useAction();
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const savedMessage = useRef<HTMLParagraphElement>(null);
@@ -37,6 +40,15 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
   const hintId = `${prefix}-instructions`;
   const number = (value: string) => value.trim() ? Number(value) : NaN;
   const weightNumber = (value: string) => number(value.replace(',', '.'));
+  const firstField = type === 'weight' ? 'weight' : 'systolic';
+  const nextStep = async () => {
+    if (await trigger('systolic', { shouldFocus: true })) {
+      setStep(1);
+      requestAnimationFrame(() => setFocus('diastolic'));
+    }
+  };
+  const previousStep = () => { setStep(0); requestAnimationFrame(() => setFocus(firstField)); };
+  const changeMode = (value: boolean) => { setGuided(value); setStep(0); clearErrors(); };
 
   useEffect(() => { if (review) reviewHeading.current?.focus(); }, [review]);
   useEffect(() => { if (saved) savedMessage.current?.focus(); }, [saved]);
@@ -59,17 +71,20 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
       pending.current = undefined;
       setReview(null);
       setSaved(true);
+      setStep(0);
     }
   };
 
   const edit = () => {
     setReview(null);
+    setStep(0);
     requestAnimationFrame(() => setFocus(type === 'weight' ? 'weight' : 'systolic'));
   };
   const chooseType = (value: FormInput['type']) => {
     setValue('type', value);
     clearErrors();
     setSaved(false);
+    setStep(0);
   };
   const field = (name: MeasurementField, optional = false) => {
     const fieldId = `${prefix}-${name}`;
@@ -82,7 +97,7 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
         enterKeyHint={name === 'systolic' ? 'next' : 'done'} placeholder="—"
         className={styles.numberInput}
         required={!optional} {...register(name, { onChange: () => setSaved(false) })} data-testid={`input-${name}`}
-        onKeyDown={event => { if (name === 'systolic' && event.key === 'Enter') { event.preventDefault(); setFocus('diastolic'); } }}
+        onKeyDown={event => { if (name === 'systolic' && event.key === 'Enter') { event.preventDefault(); if (guided) void nextStep(); else setFocus('diastolic'); } }}
         aria-invalid={!!errors[name]} aria-describedby={`${fieldId}-unit${errors[name] ? ` ${errorId}` : ''}`} />
         <span id={`${fieldId}-unit`} className={styles.unit}>{unit}</span>
       </div>
@@ -94,7 +109,8 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
     <header className={styles.header}><span className={styles.headerIcon} aria-hidden="true"><HeartPulse size={23} /></span><div>
       <h3 id={`${prefix}-title`} className={styles.title}>Registrar medición</h3><p className={styles.subtitle}>Una lectura de tu equipo, paso a paso.</p>
     </div></header>
-    {!saved && <ol className={styles.steps} aria-label="Pasos para registrar una medición"><li aria-current={!review ? 'step' : undefined}><span aria-hidden="true">{review ? <Check size={14} /> : '1'}</span>Ingresa los valores</li><li aria-current={review ? 'step' : undefined}><span aria-hidden="true">2</span>Revisa y guarda</li></ol>}
+    {!saved && !review && <div className={styles.modeSwitch} role="group" aria-label="Forma de registrar la medición"><button type="button" aria-pressed={guided} onClick={() => changeMode(true)}>Paso a paso</button><button type="button" aria-pressed={!guided} onClick={() => changeMode(false)}>Todos los campos</button></div>}
+    {!saved && <ol className={styles.steps} aria-label="Pasos para registrar una medición"><li aria-current={!review ? 'step' : undefined}><span aria-hidden="true">{review ? <Check size={14} /> : '1'}</span>{guided && !review && type === 'pressure' ? `Número ${step + 1} de 2` : 'Ingresa los valores'}</li><li aria-current={review ? 'step' : undefined}><span aria-hidden="true">2</span>Revisa y guarda</li></ol>}
     {saved ? <div className={styles.success}>
       <CheckCircle2 className="w-10 h-10 text-emerald-800 mx-auto" aria-hidden="true" />
       <p ref={savedMessage} tabIndex={-1} role="status" className="font-semibold text-emerald-900">Medición guardada. Tu cuidador ya puede consultarla.</p>
@@ -110,7 +126,10 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
       <button type="button" className={`btn-primary ${styles.fullButton}`} disabled={action.busy} data-testid="btn-confirm-vitals" onClick={() => void submit(review)}>{action.busy ? 'Guardando…' : 'Guardar medición'}<Check size={18} aria-hidden="true" /></button>
       <button type="button" className={`btn-secondary ${styles.fullButton}`} disabled={action.busy} onClick={edit}>Corregir números</button>
       {action.error && <p role="alert" className="text-rose-900">{action.error} Puedes volver a intentar guardar.</p>}
-    </div> : <form className={styles.form} onSubmit={handleSubmit(value => setReview(value))} noValidate aria-describedby={hintId}>
+    </div> : <form className={styles.form} onSubmit={event => {
+      if (guided && type === 'pressure' && step === 0) { event.preventDefault(); void nextStep(); }
+      else void handleSubmit(value => setReview(value))(event);
+    }} noValidate aria-describedby={hintId}>
       <input type="hidden" {...register('type')} />
       <fieldset className={styles.typeFieldset}>
         <legend className="sr-only">Elige qué vas a registrar</legend>
@@ -125,8 +144,18 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
       <p id={hintId} className={styles.instruction}>{type === 'pressure' ? 'Copia los dos números de tu tensiómetro.' : 'Copia el peso que muestra tu balanza.'}</p>
       {Object.keys(errors).length > 0 && <p role="alert" className="font-semibold text-rose-900">Revisa los números marcados para continuar.</p>}
       {type === 'pressure' ? <>
-        <div className={styles.pressureFields}>{field('systolic')}{field('diastolic')}</div>
-        <details ref={pulseDetails} className={styles.pulse}>
+        <div className={guided ? styles.guidedFields : styles.pressureFields}>
+          {(!guided || step === 0) && field('systolic')}
+          {(!guided || step === 1) && field('diastolic')}
+        </div>
+        {guided && <div className={styles.gestureHint} onTouchStart={event => { const touch = event.touches[0]; swipe.current = event.touches.length === 1 ? {x:touch.clientX,y:touch.clientY} : null; }}
+          onTouchCancel={() => { swipe.current = null; }} onTouchEnd={event => {
+            const start = swipe.current; swipe.current = null; const end = event.changedTouches[0];
+            if (!start || !end || event.touches.length || Math.abs(end.clientY - start.y) > 30) return;
+            if (end.clientX - start.x < -70 && step === 0) void nextStep();
+            if (end.clientX - start.x > 70 && step === 1) previousStep();
+          }}>Usa los botones o desliza aquí para cambiar de número.</div>}
+        <details ref={pulseDetails} className={styles.pulse} hidden={guided && step === 0}>
           <summary><HeartPulse size={18} aria-hidden="true" /><span>{pulse?.trim() ? `Pulso: ${pulse} · cambiar` : 'Añadir pulso'}<small>Opcional</small></span><ChevronDown size={17} className={styles.pulseChevron} aria-hidden="true" /></summary>
           <div className={styles.pulseContent}>{field('pulse', true)}</div>
         </details>
@@ -134,7 +163,8 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
         {field('weight')}
         <p className={styles.instruction}>Puedes usar coma o punto decimal.</p>
       </>}
-      <button type="submit" className={`btn-primary ${styles.fullButton}`} data-testid="btn-save-vitals">Revisar medición<ArrowRight size={18} aria-hidden="true" /></button>
+      {guided && type === 'pressure' && step === 1 && <button type="button" className={`btn-secondary ${styles.fullButton}`} onClick={previousStep}>Volver al número de arriba</button>}
+      <button type="submit" className={`btn-primary ${styles.fullButton}`} data-testid="btn-save-vitals">{guided && type === 'pressure' && step === 0 ? 'Siguiente: número de abajo' : 'Revisar medición'}<ArrowRight size={18} aria-hidden="true" /></button>
       <p className={styles.footerHint}>Primero revisas los valores. Después decides guardarlos.</p>
     </form>}
   </section>;

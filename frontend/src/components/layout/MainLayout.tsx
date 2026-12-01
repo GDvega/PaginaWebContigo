@@ -7,6 +7,7 @@ import { LinkPatientModal } from '../../features/onboarding/LinkPatientModal';
 import { SosAlertInbox } from '../../features/sos/SosAlertInbox';
 import styles from './CaregiverLayout.module.css';
 import { caregiverPageName } from './caregiverNavigation';
+import { ConnectionNotice } from '../ui/ConnectionNotice';
 
 export function MainLayout() {
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
@@ -33,7 +34,8 @@ export function MainLayout() {
         onToggleMenu={() => setMenuOpen(value => !value)} menuButtonRef={menuButton} />
       <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
       <main id="main-content" tabIndex={-1} className={styles.main}>
-        <div className={styles.content}><nav className={styles.breadcrumb} aria-label="Ubicación actual"><Link to="/dashboard">Mi panel</Link><ChevronRight size={15} aria-hidden="true" /><span aria-current="page">{caregiverPageName(pathname)}</span></nav><SosAlertInbox /><Outlet /></div>
+        <ConnectionNotice />
+        <div className={styles.content}><nav className={styles.breadcrumb} aria-label="Ubicación actual"><Link to="/dashboard">Mi panel</Link><ChevronRight size={15} aria-hidden="true" /><span aria-current="page">{caregiverPageName(pathname)}</span></nav>{pathname !== '/dashboard' && <SosAlertInbox />}<Outlet /></div>
       </main>
       <LinkPatientModal isOpen={isLinkModalOpen} onClose={() => setIsLinkModalOpen(false)} />
     </div>

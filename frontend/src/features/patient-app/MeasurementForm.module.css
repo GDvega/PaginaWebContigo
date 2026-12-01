@@ -1,4 +1,11 @@
 .card { padding: 20px; border: 1px solid #dce6e2; border-radius: 1.5rem; background: #fff; box-shadow: 0 4px 18px #123b2e06; color: #172b3b; }
+.modeSwitch { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; padding: 4px; border: 1px solid #74887e; border-radius: 14px; }
+.modeSwitch button { flex: 1 1 8rem; min-height: 48px; border-radius: 10px; padding: 10px; color: #304858; font-size: .875rem; font-weight: 650; }
+.modeSwitch button[aria-pressed='true'] { background: #0f4c3a; color: #fff; }
+.guidedFields .numberInput { min-height: 7rem; font-size: 2.5rem; }
+.guidedFields .fieldLabel { font-size: 1.125rem; }
+.gestureHint { padding: 12px; border: 1px dashed #74887e; border-radius: 12px; color: #506472; font-size: .8125rem; line-height: 1.6; text-align: center; touch-action: pan-y; user-select: none; }
+@media (hover: hover) and (pointer: fine) { .modeSwitch button:not([aria-pressed='true']):hover { background: #edf6f1; } }
 .header { display: flex; align-items: center; gap: .75rem; }
 .header > div { min-width: 0; }
 .headerIcon { width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; background: #edf6f1; color: #0f6046; }

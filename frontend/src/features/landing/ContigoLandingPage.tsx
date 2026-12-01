@@ -44,8 +44,8 @@ export function ContigoLandingPage() {
       <section id="hero" className="ct-hero" aria-labelledby="contigo-hero-title">
         <div className="ct-container ct-hero-grid">
           <div className="ct-hero-copy">
-            <p className="ct-eyebrow"><span aria-hidden="true" />Para cuidar en familia</p>
-            <h1 id="contigo-hero-title">El cuidado diario,<br /><span>más cerca de ti.</span></h1>
+
+            <h1 id="contigo-hero-title">Medicamentos y mediciones,<br /><span>más fáciles de seguir.</span></h1>
             <p className="ct-hero-description">Una app sencilla para que las personas adultas mayores registren sus tomas y mediciones, y sus cuidadores puedan acompañar el seguimiento.</p>
             <div className="ct-hero-actions"><Link to={access} className="ct-button ct-button-primary" data-testid="btn-hero-access-web">{accessLabel}<ArrowRight size={20} aria-hidden="true" /></Link><Link to="#como-funciona" className="ct-button ct-button-outline">Cómo funciona<ArrowDown size={19} aria-hidden="true" /></Link></div>
             <div className="ct-hero-details"><span><Pill size={20} aria-hidden="true" />Medicamentos claros</span><span><Activity size={20} aria-hidden="true" />Mediciones en casa</span></div>
@@ -58,10 +58,10 @@ export function ContigoLandingPage() {
       <section id="beneficios" className="ct-section ct-benefits" aria-labelledby="contigo-benefits-title">
         <span id="features" className="ct-anchor-alias" aria-hidden="true" />
         <div className="ct-container">
-          <div className="ct-section-heading"><div><p className="ct-eyebrow">Lo importante, más claro</p><h2 id="contigo-benefits-title">Un poco de orden.<br />Más espacio para acompañar.</h2></div><p>La información de cada día, organizada para que cada persona encuentre lo que necesita.</p></div>
+          <div className="ct-section-heading"><div><h2 id="contigo-benefits-title">El seguimiento de cada día.</h2></div><p>La información de cada día, organizada para que cada persona encuentre lo que necesita.</p></div>
           <div className="ct-benefit-list">
             <article><span className="ct-feature-icon"><Pill size={27} aria-hidden="true" /></span><h3>Entender el tratamiento</h3><p>Nombre, dosis y horario juntos. El paciente registra si tomó su medicamento y puede corregir su respuesta.</p></article>
-            <article><span className="ct-feature-icon"><Activity size={27} aria-hidden="true" /></span><h3>Registrar las mediciones</h3><p>Un espacio para anotar las lecturas de presión, pulso o peso obtenidas con el equipo de casa.</p></article>
+            <article><span className="ct-feature-icon"><Activity size={27} aria-hidden="true" /></span><h3>Registrar las mediciones</h3><p>Escribe un número a la vez o usa el formulario completo. Revisa la lectura antes de guardarla.</p></article>
             <article><span className="ct-feature-icon"><HeartHandshake size={27} aria-hidden="true" /></span><h3>Acompañar el seguimiento</h3><p>El cuidador consulta los registros, revisa existencias y organiza el acompañamiento a las citas.</p></article>
           </div>
         </div>
@@ -71,7 +71,7 @@ export function ContigoLandingPage() {
         <span id="roles" className="ct-anchor-alias" aria-hidden="true" />
         <div className="ct-container ct-role-grid">
           <div className="ct-family-photo"><img src="/images/caregiver_senior.jpg" width="1200" height="896" loading="lazy" alt="Una persona adulta mayor y una familiar comparten un momento en casa" /><div className="ct-photo-caption"><HeartHandshake size={25} aria-hidden="true" /><span>El cuidado empieza<br /><strong>con estar presentes.</strong></span></div></div>
-          <div className="ct-role-content"><p className="ct-eyebrow">Cada persona, su espacio</p><h2 id="contigo-roles-title">Pensada para quien recibe cuidado. Y para quien lo brinda.</h2>
+          <div className="ct-role-content"><h2 id="contigo-roles-title">Pensada para quien recibe cuidado. Y para quien lo brinda.</h2>
             <article className="ct-role-item"><span className="ct-feature-icon"><Smartphone size={25} aria-hidden="true" /></span><div><h3>Para la persona adulta mayor</h3><p>Dos tareas cotidianas, a mano en su teléfono: registrar las tomas de medicamentos y sus mediciones.</p><ul><li><Check size={18} aria-hidden="true" />Medicamentos con dos respuestas claras.</li><li><Check size={18} aria-hidden="true" />Mediciones con revisión antes de guardar.</li></ul>{!user && <Link to="/login?cuenta=patient_dacio" className="ct-text-link">Entrar como paciente<ArrowRight size={18} aria-hidden="true" /></Link>}</div></article>
             <article className="ct-role-item"><span className="ct-feature-icon ct-icon-navy"><Monitor size={25} aria-hidden="true" /></span><div><h3>Para el cuidador</h3><p>Una vista de seguimiento para consultar lo registrado y preparar el acompañamiento.</p><ul><li><Check size={18} aria-hidden="true" />Tratamiento, existencias y próximas citas.</li><li><Check size={18} aria-hidden="true" />Gráficas y reportes de los registros disponibles.</li></ul>{!user && <Link to="/login?cuenta=caregiver_demo" className="ct-text-link">Entrar como cuidador<ArrowRight size={18} aria-hidden="true" /></Link>}</div></article>
           </div>
@@ -79,7 +79,7 @@ export function ContigoLandingPage() {
       </section>
 
       <section id="como-funciona" className="ct-section ct-how" aria-labelledby="contigo-how-title">
-        <div className="ct-container"><div className="ct-section-heading"><div><p className="ct-eyebrow">Así funciona CONTIGO</p><h2 id="contigo-how-title">Empezar, paso a paso.</h2></div><Link className="ct-text-link" to={access}>{accessLabel}<ArrowRight size={19} aria-hidden="true" /></Link></div>
+        <div className="ct-container"><div className="ct-section-heading"><div><h2 id="contigo-how-title">Empezar, paso a paso.</h2></div><Link className="ct-text-link" to={access}>{accessLabel}<ArrowRight size={19} aria-hidden="true" /></Link></div>
           <ol className="ct-steps">
             <li><span className="ct-step-number">01</span><h3>Entra a tu espacio</h3><p>Elige una cuenta de paciente o cuidador para conocer la aplicación con los datos de demostración.</p></li>
             <li><span className="ct-step-number">02</span><h3>Encuentra lo importante</h3><p>El paciente consulta su próxima dosis. El cuidador revisa el resumen de la persona seleccionada.</p></li>
@@ -92,6 +92,6 @@ export function ContigoLandingPage() {
       <section className="ct-final-section" aria-labelledby="contigo-final-title"><div className="ct-container"><div className="ct-final-cta"><div><p>Un espacio para cuidar en familia</p><h2 id="contigo-final-title">Conoce CONTIGO.<br />Empieza con una demostración.</h2></div><Link to={access} className="ct-button ct-button-white">{accessLabel}<ArrowRight size={20} aria-hidden="true" /></Link></div></div></section>
     </main>
 
-    <footer className="ct-footer"><div className="ct-container"><div className="ct-footer-top"><ContigoBrand /><nav aria-label="Enlaces al pie de CONTIGO"><Link to="#hero">Inicio</Link><Link to="#como-funciona">Cómo funciona</Link><Link to="/clinic">Portal de la clínica</Link><Link to="/accessibility">Accesibilidad</Link></nav></div><div className="ct-footer-bottom"><p>CONTIGO · Proyecto académico de seguimiento para paciente y cuidador.</p><p>La clínica ficticia del proyecto comparte recetas y citas con CONTIGO. Los datos son sintéticos y la pauta médica procede de la clínica.</p></div></div></footer>
+    <footer className="ct-footer"><div className="ct-container"><div className="ct-footer-top"><ContigoBrand /><nav aria-label="Enlaces al pie de CONTIGO"><Link to="#hero">Inicio</Link><Link to="#como-funciona">Cómo funciona</Link><Link to="/clinic">Portal de la clínica</Link><Link to="/accessibility">Accesibilidad</Link><Link to="/privacy">Privacidad</Link></nav></div><div className="ct-footer-bottom"><p>CONTIGO · Proyecto académico de seguimiento para paciente y cuidador.</p><p>La clínica ficticia del proyecto comparte recetas y citas con CONTIGO. Los datos son sintéticos y la pauta médica procede de la clínica.</p></div></div></footer>
   </div>;
 }

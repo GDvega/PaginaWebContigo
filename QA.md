@@ -32,7 +32,7 @@ La configuración de Playwright está en `frontend/playwright.config.ts`. El inf
 
 Resultado local: 85 pruebas unitarias y 35 pruebas de navegador aprobadas; 4 omitidas deliberadamente para no repetir las escrituras reales de SOS y medición en cada tamaño. Compilación, revisión estática y tipos de las pruebas sin errores. Auditoría npm: 0 vulnerabilidades conocidas en las dependencias instaladas. La compilación conserva un aviso de tamaño de algunos paquetes; no es un error de ejecución.
 
-Una revisión automática sin infracciones detectadas no acredita conformidad total. Falta comprobar el flujo nuevo con lector de pantalla real, espaciado personalizado, zoom del navegador, dispositivo físico y participantes diversos. Las preferencias de texto al 200 % verificadas aquí no equivalen por sí mismas a probar todas esas condiciones.
+Una revisión automática sin infracciones detectadas no acredita conformidad total. Se ejecutaron además 18 mediciones con zoom nativo confirmado mediante chrome.tabs.setZoom/getZoom y diez estados con el espaciado de WCAG 1.4.12, incluido texto al 200 % y ancho de 320px: sin desbordamiento de página ni controles recortados en el alcance geométrico medido. Se inspeccionaron capturas de revisión y diálogo. Falta comprobar el flujo nuevo con lector de pantalla real, dispositivo físico y participantes diversos. NVDA portátil se cerró antes de iniciar y no generó anuncios: el intento no cuenta como prueba aprobada.
 
 ## Decisiones de diseño comprobadas
 
@@ -50,3 +50,9 @@ Se aplicaron las tres guías solicitadas; las decisiones están en `DESIGN.md`. 
 - [Playwright: aserciones que esperan el estado visible](https://playwright.dev/docs/test-assertions).
 - [W3C: alternativas a gestos basados en trayectorias](https://www.w3.org/WAI/WCAG21/Understanding/pointer-gestures.html).
 - [W3C: alcance y límites de las herramientas de evaluación](https://www.w3.org/WAI/test-evaluate/tools/selecting/).
+
+## Comprobaciones complementarias
+
+Con las dependencias del frontend instaladas y Chromium de Playwright disponible (desde frontend, npx playwright install chromium), ejecutar node tools/runtime/verify-v4-zoom.mjs y node tools/runtime/verify-v4-spacing.mjs. Ambos trabajan sobre el servidor local y guardan evidencia en output/final-2026-12-01. El control de zoom intercepta las escrituras de demostración y confirma el factor real mediante la extensión de pruebas; no sustituye el zoom por CSS.
+
+La versión de código decc5c8 se publicó y verificó en paginawebcontigo.vercel.app: tres recorridos Playwright de navegación pública, retorno tras login y dashboard aprobados; frontend HTTP 200 y API UP con PostgreSQL. Esta comprobación pública no ejecutó escrituras de medición ni SOS.

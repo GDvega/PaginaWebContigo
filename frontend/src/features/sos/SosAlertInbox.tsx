@@ -1,9 +1,11 @@
-import { useEffect, useId } from 'react';
+import { useId } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellRing, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePatient } from '../../context/PatientContext';
-import { serviceFor, subscribeToEvents } from '../../services/apiClient';
+import { serviceFor } from '../../services/apiClient';
+import { ApiError } from '../../services/http/apiTransport';
+import type { AlertEvent } from '../../types';
 import { formatSosTimestamp } from '../../domain/sos';
 import styles from './SosAlertInbox.module.css';
 
@@ -17,21 +19,26 @@ export function SosAlertInbox() {
     queryKey: ['sos-alerts', user?.id, user?.organizationId, patientIds],
     enabled: !!user && user.role !== 'ROLE_PATIENT' && patients.length > 0,
     queryFn: async ({ signal }) => {
-      const alerts = (await Promise.all(patients.map(patient => serviceFor(user!).alerts(patient.id, signal)))).flat();
+      const alerts: AlertEvent[] = [];
+      const api = serviceFor(user!);
+      // Keep HTTP/1.1 connections available for navigation and the selected patient's stream.
+      for (let offset = 0; offset < patients.length; offset += 3) {
+        signal.throwIfAborted();
+        const batch = await Promise.all(patients.slice(offset, offset + 3).map(async patient => {
+          try { return await api.alerts(patient.id, signal); }
+          catch (error) {
+            if (!(error instanceof ApiError && error.status === 403)) throw error;
+            void client.invalidateQueries({ queryKey: ['patients'] }, { cancelRefetch: false });
+            return [];
+          }
+        }));
+        alerts.push(...batch.flat());
+      }
       return alerts.filter(alert => alert.type === 'PANIC_BUTTON' && !alert.isResolved)
         .sort((left, right) => Date.parse(right.timestamp) - Date.parse(left.timestamp));
     },
     retry: false, refetchInterval: 3000, refetchIntervalInBackground: true,
   });
-
-  useEffect(() => {
-    if (!user || user.role === 'ROLE_PATIENT') return;
-    const stops = patients.map(patient => subscribeToEvents(patient.id, type => {
-      void client.invalidateQueries({ queryKey: ['sos-alerts'] });
-      if (type === 'REVOKED' || type === 'ACCESS_DENIED' || type === 'links') void client.invalidateQueries({ queryKey: ['patients'] });
-    }));
-    return () => stops.forEach(stop => stop());
-  }, [client, patients, user]);
 
   if (!user || user.role === 'ROLE_PATIENT') return null;
   const alerts = query.data ?? [];

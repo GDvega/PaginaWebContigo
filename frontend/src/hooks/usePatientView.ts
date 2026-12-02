@@ -32,10 +32,14 @@ export function useDemoSynchronization() {
 
     const unsubscribe = subscribeToEvents(activePatient.id, (eventType, _data, source) => {
       if (eventType === 'REVOKED' || eventType === 'ACCESS_DENIED' || eventType === 'links') {
+        void client.resetQueries({ queryKey: ['sos-alerts'] });
         void client.resetQueries({ queryKey: ['patient-view'] });
         void client.resetQueries({ queryKey: ['patients'] });
         void client.invalidateQueries({ queryKey: ['patient-caregivers'] });
         return;
+      }
+      if (['ALERT_CREATED', 'ALERT_UPDATED', 'CONNECTED', 'data'].includes(eventType)) {
+        void client.invalidateQueries({ queryKey: ['sos-alerts'] }, { cancelRefetch: false });
       }
       if (!getReadingPreferences().pauseUpdates || source === 'local') {
         void client.invalidateQueries({ queryKey: ['patient-view'] });

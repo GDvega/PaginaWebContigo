@@ -14,10 +14,6 @@
 .navLink:hover { background: #f1f6f4; color: #12654f; }
 .navLink.active { background: #e8f4ee; color: #0c5945; font-weight: 700; }
 .navLink.active::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 3px; background: #1c7861; border-radius: 0 3px 3px 0; }
-.projectNote { display: flex; gap: .65rem; align-items: start; margin-top: auto; padding: 1rem .8rem; border: 1px solid #e5ece9; border-radius: 13px; background: #f7faf8; color: #536b64; }
-.projectNote > svg { flex-shrink: 0; margin-top: .1rem; color: #27745d; }
-.projectNote strong { font-size: .75rem; font-weight: 700; }
-.projectNote p { font-size: .75rem; line-height: 1.6; margin: .3rem 0 0; }
 .topbar { grid-column: 2; grid-row: 1; padding: 1rem 2rem; background: #fff; border-bottom: 1px solid var(--shell-border); min-width: 0; }
 .headerContent { display: flex; align-items: center; gap: 1.35rem; flex-wrap: wrap; min-width: 0; }
 .headerIntro { flex: 1 1 190px; min-width: 0; }
@@ -65,7 +61,6 @@
   .sidebar[data-open='true'] { display: flex; }
   .sidebar .brand { display: none; }
   .navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-  .projectNote { margin-top: 0; }
   .main { grid-column: 1; grid-row: 3; padding: 1.5rem 1rem; }
 }
 @media (max-width: 599px) {
@@ -96,10 +91,6 @@
 .accessTools { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #dfe7eb; min-width: 0; }
 .navLink { min-height: 3rem; font-size: .9375rem; color: #405765; }
 .groupTitle { font-size: .75rem; letter-spacing: .06em; }
-.projectNote { display: block; }
-.projectNote summary { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-size: .8125rem; font-weight: 650; cursor: pointer; }
-.projectNote summary svg { flex-shrink: 0; }
-.projectNote p { font-size: .8125rem; }
 @media (max-width: 599px) {
   .accountMenu { width: 100%; }
   .accountTrigger { width: 100%; justify-content: space-between; }
@@ -127,8 +118,6 @@
 .navLink.active { border-color:#b6d3c1; background:#edf6f0; color:#145b40; }
 .sidebarFooter { margin-top:auto; display:grid; gap:14px; }
 .homeLink { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; padding:10px 12px; color:#3f6551; font-size:.875rem; font-weight:650; text-decoration:none; line-height:1.5; border:1px solid #cadcd0; border-radius:10px; }
-.projectNote { margin:0; padding:8px 12px; border-color:#dbe7df; }
-.projectNote summary { min-height:44px; font-size:.75rem; }
 .topbar { padding:20px 28px 12px; }
 .accessTools { margin-top:12px; padding-top:8px; }
 .patientPicker { max-width:380px; gap:6px; }

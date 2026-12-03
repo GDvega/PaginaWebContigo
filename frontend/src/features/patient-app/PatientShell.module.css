@@ -1,7 +1,4 @@
-.previewPage { background: #f2f5f2; min-height: 100dvh; padding: 24px; }
-.responsiveApp { max-width: 1080px; margin: 0 auto; border: 1px solid #c8d6cc; border-radius: 24px; background: #fff; box-shadow: 0 12px 40px #173b2410; }
-.responsiveApp :global(.patient-app) { border-radius: inherit; min-height: calc(100dvh - 50px); }
-.responsiveApp :global(.patient-body) { overflow: visible; max-height: none; padding: 28px; }
+.previewPage { display:grid; align-items:center; min-height:100dvh; padding:6px; background:#edf2ed; }
 .careGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .careGrid > section { min-width: 0; }
 .dayLabel { margin: 6px 0 0; color: #506472; font-size: .9375rem; line-height: 1.5; }
@@ -11,7 +8,6 @@
 .footnote > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
 .footnote a { display: inline-flex; align-items: center; min-height: 44px; color: #0f4c3a; text-decoration: underline; text-underline-offset: 4px; }
 @container (min-width: 48rem) { .careGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-@media (max-width: 48rem) { .previewPage { padding: 0; } .responsiveApp { border: 0; border-radius: 0; box-shadow: none; } .responsiveApp :global(.patient-body) { padding: 20px 16px; } }
 .appHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; background: #fff; padding: 18px; border-radius: 24px 24px 0 0; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand > div { min-width: 0; }
@@ -25,7 +21,14 @@
 .listen { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 12px; color: #0f4c3a; border: 1px solid #74887e; background: #fff; border-radius: 12px; font-size: .8125rem; font-weight: 650; }
 .listen svg { width: 20px; height: 20px; }
 .footnote { font-size: .75rem; color: #506472; line-height: 1.5; padding-block: .5rem; text-align: center; }
-@media (max-width: 30rem) { .previewPage { padding: 0; background: #f8faf9; } }
 @container (max-width: 24rem) { .brandIcon { display: none; } }
 :global(.site-large-targets) .appHeader .logout,
 :global(.site-large-targets) .greeting .listen { min-height: 56px; }
+
+
+.greeting { background:#edf4eb; border-inline-start:4px solid #247454; padding:clamp(.9rem,2vw,1.5rem); border-radius:0 14px 14px 0; }
+.shortcuts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr)); }
+.shortcuts a { gap:.55rem; min-height:56px; line-height:1.4; }
+.shortcuts a svg { flex:none; }
+.brand small,.listen,.logout { font-size:.9375rem; }
+

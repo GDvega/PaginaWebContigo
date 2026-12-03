@@ -3,8 +3,8 @@
 .screen.viewportScreen { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .viewportScreen :global(.patient-app) { display: block; height: auto; min-height: 100%; }
 .viewportScreen :global(.patient-app) > :global(.patient-body) { overflow: visible; max-height: none; }
-@media (max-width: 30rem) {
-  .fitted.frame { border-width: 0; border-radius: 0; max-width: none !important; box-shadow: none; }
-  .fitted .decoration { display: none; }
-  .viewportScreen { height: 100dvh; max-height: none; min-height: 0; }
-}
+/* The screen, not the surrounding page, scrolls even at large text sizes. */
+.fitted.frame { display:flex; flex-direction:column; height:min(880px,calc(100dvh - 12px)); }
+.fitted .decoration { flex:none; }
+.fitted .viewportScreen { flex:1; height:auto; min-height:0; max-height:none; }
+@media (max-width:480px) { .fitted.frame { border-width:4px; border-radius:28px; } }

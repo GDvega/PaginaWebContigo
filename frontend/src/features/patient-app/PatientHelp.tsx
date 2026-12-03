@@ -54,7 +54,7 @@ function SosRequest({ actor, patientId }: Props) {
   return <>
     <button ref={trigger} type="button" className={styles.trigger} data-testid="patient-sos" aria-haspopup="dialog" aria-busy={busy} disabled={busy} onClick={() => void requestHelp()}>
       <ShieldAlert size={30} aria-hidden="true" />
-      <span><strong>SOS · Pedir auxilio</strong><small>Enviar alerta a la clínica</small></span>
+      <span><strong>SOS · Pedir auxilio</strong><small>Avisar a mi cuidador</small></span>
     </button>
     <dialog ref={dialog} data-testid="sos-dialog" className={styles.dialog} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
       onCancel={event => { event.preventDefault(); close(); }}
@@ -62,7 +62,7 @@ function SosRequest({ actor, patientId }: Props) {
       <p className={styles.eyebrow}>Clínica de demostración</p>
       <div className={styles.resultIcon} aria-hidden="true">{alert ? <CheckCircle2 size={34} /> : <ShieldAlert size={34} />}</div>
       <h2 ref={heading} tabIndex={-1} id={`${id}-title`}>{alert ? 'SOS enviado' : error ? 'No se pudo enviar el SOS' : 'Enviando SOS…'}</h2>
-      <p id={`${id}-description`} className={styles.description}>{alert ? 'Tu solicitud de auxilio quedó registrada para la clínica y su panel de atención.' : error ? 'La solicitud no está confirmada. Puedes volver a intentarlo.' : 'Estamos registrando tu solicitud de auxilio.'}</p>
+      <p id={`${id}-description`} className={styles.description}>{alert ? 'Tu solicitud quedó registrada en el panel de tu cuidador.' : error ? 'La solicitud no está confirmada. Puedes volver a intentarlo.' : 'Estamos registrando tu solicitud de auxilio.'}</p>
       {busy && <p role="status" className={styles.status}>Enviando la alerta…</p>}
       <div role="status" aria-atomic="true" className={styles.confirmation} data-testid="sos-confirmation">{alert && <>
         <p className={styles.requestTime}>Solicitado el <time dateTime={alert.timestamp}>{formatSosTimestamp(alert.timestamp)}</time></p>

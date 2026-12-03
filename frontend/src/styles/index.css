@@ -147,3 +147,14 @@ dialog[data-dialog-in-app] { display: block !important; overflow-y: auto !import
 dialog[data-dialog-in-app]::backdrop { clip-path: inset(var(--app-overlay-top) var(--app-overlay-right) var(--app-overlay-bottom) var(--app-overlay-left) round 12px); backdrop-filter: none; }
 dialog[data-dialog-in-app] [data-dialog-shell] { display: block !important; max-height: none !important; }
 dialog[data-dialog-in-app] [data-dialog-scroll-body] { overflow: visible !important; scrollbar-gutter: auto; }
+
+
+/* Reading layouts share the same measure and section rhythm as the care workspace. */
+main:is([data-page-path="/privacy"],[data-page-path="/accessibility"]) { max-width:52rem; padding:clamp(1.2rem,4vw,3rem); margin:clamp(.5rem,3vw,2.5rem) auto; background:white; border-block-start:4px solid #176249; line-height:1.7; }
+main:is([data-page-path="/privacy"],[data-page-path="/accessibility"]) section { border-block-start:1px solid #cedad0; padding-block-start:1.25rem; }
+main[data-page-path="/register"] .panel { border-top:5px solid #176249; padding:clamp(1.5rem,4vw,3rem); }
+
+
+.care-section-header { padding:clamp(1.1rem,3vw,2rem); border-radius:14px; background:#e7efe5; border-inline-start:4px solid #236049; align-items:center; }
+.care-section-header h1 { text-wrap:balance; line-height:1.18; }
+.care-section-header p { max-width:65ch; line-height:1.6; color:#364e44; }

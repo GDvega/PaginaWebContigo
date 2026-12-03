@@ -189,3 +189,20 @@
 :global(.site-expanded-text) .mobileNavOpen { display:grid; gap:8px; padding:12px 20px; }
 :global(.site-expanded-text) .mobileNav a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:10px 0; border-bottom:1px solid var(--line); color:var(--purple); }
 :global(.site-expanded-text) .headerActions .contigoLink { display:none; }
+
+
+.hero { background:#f5f2ec; }
+.heroSignature { font-size:.9rem; color:#514959; }
+@media (min-width: 52rem) {
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.95fr); align-items:center; max-width:90rem; margin:auto; min-height:0; }
+  .hero::before { display:none; }
+  .heroPhoto { position:relative; inset:auto; grid-column:2; grid-row:1; align-self:stretch; z-index:0; }
+  .heroPhoto img { position:absolute; inset:0; }
+  .heroContent { grid-column:1; grid-row:1; width:100%; padding:clamp(2rem,5vw,5.5rem); }
+  .hero h1 { font-size:clamp(2.5rem,4vw,4.4rem); line-height:1.08; }
+  .quickLinks { margin-top:1.25rem; box-shadow:none; }
+}
+.accordion { gap:0; border-block-start:1px solid var(--line); }
+.specialtyItem { border:0; border-block-end:1px solid var(--line); border-radius:0; }
+.specialtyActive { background:#faf7f4; box-shadow:none; }
+

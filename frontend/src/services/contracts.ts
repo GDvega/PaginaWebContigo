@@ -21,6 +21,8 @@ export interface ContigoService {
   patients(): Promise<Patient[]>;
   view(patientId: string): Promise<PatientView>;
   alerts(patientId: string, signal?: AbortSignal): Promise<AlertEvent[]>;
+  dismissAlert(patientId: string, alertId: string): Promise<AlertEvent>;
+  restoreAlert(patientId: string, alertId: string): Promise<AlertEvent>;
   respond(input: ResponseInput): Promise<PillIntake>;
   pressure(patientId: string, input: PressureInput, operationId: string): Promise<BloodPressureLog>;
   weight(patientId: string, weightKg: number, operationId: string): Promise<WeightLog>;

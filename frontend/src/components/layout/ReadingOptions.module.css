@@ -125,3 +125,10 @@
 :global(.site-large-targets) .patientBar .toolbar > button,
 :global(.site-large-targets) .dialog[data-dialog-in-app] :is(button, summary) { min-height: 56px; }
 @container (max-width: 20rem) { .patientBar .toolbar > button { flex-basis: 100%; } }
+
+.bar.integrated { background:transparent; border:0; padding:0; min-width:0; max-width:100%; }
+.dialog.compactDialog { width:min(26rem,calc(100% - 24px)); }
+.compactDialog .headerIcon,.compactDialog .section h3,.compactDialog .footer > p { display:none; }
+.compactDialog .header,.compactDialog .body,.compactDialog .footer { padding:1rem; }
+.compactDialog .body { min-height:0; }
+.compactDialog .helpLink { min-height:44px; display:inline-flex; align-items:center; gap:.5rem; text-decoration:underline; }

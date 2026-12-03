@@ -142,3 +142,6 @@
 .compact .overviewGrid,.compact .contentGrid { grid-template-columns:minmax(0,1fr); }
 :global(.site-large-targets) .page :is(button,a,summary) { min-height:56px; }
 @media(prefers-reduced-motion:reduce) { .spinner { animation:none; } }
+
+.pageHeading { background:#e7efe5; border-inline-start:4px solid #236049; border-radius:14px; padding:clamp(1rem,2.6vw,2rem); }
+.pageHeading h1 { font-size:clamp(1.8rem,3vw,2.65rem); line-height:1.12; }

@@ -83,11 +83,11 @@
 .patientPicker { flex: 1 1 16rem; max-width: 26rem; }
 .patientPicker > span:first-child { font-size: .8125rem; color: #405765; }
 .selectWrap select { min-height: 3rem; font-size: 1rem; border-color: #74887e; }
-.menuButton, .accountMenu summary, .logoutButton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .625rem .875rem; border: 1px solid #74887e; border-radius: .75rem; background: #fff; color: #304858; font: inherit; font-size: .875rem; font-weight: 650; line-height: 1.5; cursor: pointer; }
-.menuButton svg, .accountMenu summary svg, .logoutButton svg { flex-shrink: 0; }
+.menuButton, .accountTrigger, .logoutButton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .625rem .875rem; border: 1px solid #74887e; border-radius: .75rem; background: #fff; color: #304858; font: inherit; font-size: .875rem; font-weight: 650; line-height: 1.5; cursor: pointer; }
+.menuButton svg, .accountTrigger svg, .logoutButton svg { flex-shrink: 0; }
 .accountMenu { min-width: 0; max-width: 100%; }
-.accountMenu summary { list-style: none; }
-.accountMenu summary::-webkit-details-marker { display: none; }
+.accountTrigger { list-style: none; }
+.accountTrigger::-webkit-details-marker { display: none; }
 .accountOptions { display: grid; gap: .75rem; padding: 1rem 0 .25rem; max-width: 20rem; }
 .accountIdentity { display: grid; gap: .25rem; color: #304858; overflow-wrap: anywhere; }
 .accountIdentity strong { font-size: .875rem; }
@@ -102,7 +102,7 @@
 .projectNote p { font-size: .8125rem; }
 @media (max-width: 599px) {
   .accountMenu { width: 100%; }
-  .accountMenu summary { width: 100%; justify-content: space-between; }
+  .accountTrigger { width: 100%; justify-content: space-between; }
   .accountOptions { max-width: none; }
 }
 /* At enlarged reading sizes, use the same spacious menu as on a phone. */
@@ -134,7 +134,7 @@
 .patientPicker { max-width:380px; gap:6px; }
 .selectWrap select { min-height:48px; padding:10px 40px 10px 12px; border-radius:12px; background:#f8fbf9; }
 .patientPicker > span:first-child { font-size:.8125rem; font-weight:600; }
-.accountMenu summary { min-height:48px; padding:10px 12px; font-size:.875rem; }
+.accountTrigger { min-height:48px; padding:10px 12px; font-size:.875rem; }
 .main { padding:24px 28px 36px; }
 .breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 16px; font-size:.8125rem; line-height:1.5; color:#506b5b; }
 .breadcrumb a { display:inline-flex; align-items:center; min-height:44px; color:#3b6350; text-decoration:none; }
@@ -147,3 +147,27 @@
 :global(.site-expanded-text) .sidebarFooter { margin-top:0; }
 :global(.site-expanded-text) .main { padding:20px 10px; }
 :global(.site-expanded-text) .navLink,:global(.site-expanded-text) .homeLink { padding:10px 12px; gap:12px; }
+
+
+.shell { background:#f4f5ef; }
+.sidebar { background:#173d35; border:0; }
+.sidebar .brand,.sidebar .navLink,.sidebar .homeLink { color:#f3faf5; }
+.sidebar .brandMark { background:#d9eee1; color:#174c3a; }
+.sidebar .groupTitle,.sidebar .brand > span:last-child > span { color:#c4d8cd; }
+.sidebar .navLink:hover,.sidebar .homeLink:hover { background:#285548; color:#fff; }
+.sidebar .active,.sidebar .active:hover { background:#e2efdf; color:#133d30; }
+.sidebar .active::before { background:#176246; }
+.content { max-width:76rem; }
+.content :global(.panel) { border-color:#cfdad0; border-radius:14px; box-shadow:0 3px 12px #18382808; }
+.content h1 { text-wrap:balance; letter-spacing:-.03em; }
+.content :is(time,td) { font-variant-numeric:tabular-nums; }
+
+
+.accountDialog { box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(24rem,calc(100% - 1.5rem)); max-height:calc(100dvh - 2rem); overflow:auto; overscroll-behavior:contain; padding:clamp(1rem,4vw,1.6rem); border:1px solid #869b8a; border-radius:1.15rem; color:#173b34; background:#fffdf8; box-shadow:0 16px 56px #09271e42; }
+.accountDialog::backdrop { background:#10281f80; }
+.accountDialog header { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+.accountDialog h2 { margin:0; font:750 1.45rem/1.2 'Plus Jakarta Sans',system-ui,sans-serif; }
+.accountDialog header button { display:grid; place-items:center; flex:none; width:44px; height:44px; border:1px solid #80998b; border-radius:50%; }
+.accountDialog .accountOptions { width:100%; min-width:0; }
+
+.accountCluster { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; max-width:100%; }

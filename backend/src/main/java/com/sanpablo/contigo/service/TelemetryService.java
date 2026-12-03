@@ -276,6 +276,32 @@ public class TelemetryService {
     }
 
     @Transactional
+    public AlertEventDto setAlertDismissed(User actor, String patientId, String alertId, boolean dismissed) {
+        Patient patient = authorizationService.authorizePatientAccess(actor, patientId);
+        if (actor.getRole() == com.sanpablo.contigo.domain.auth.UserRole.ROLE_PATIENT) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo personal autorizado puede eliminar notificaciones");
+        }
+        AlertEvent alert = alertRepository.findById(alertId)
+                .filter(item -> patientId.equals(item.getPatientId()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Alerta no encontrada"));
+        boolean currentlyDismissed = "DISMISSED".equals(alert.getNotificationStatus());
+        if (currentlyDismissed == dismissed) return new AlertEventDto(alert);
+        if (dismissed && (alert.isResolved() || !"PANIC_BUTTON".equals(alert.getType()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se pueden eliminar notificaciones SOS pendientes");
+        }
+        // Dismissing a notification must never imply that help was delivered.
+        alert.setNotificationStatus(dismissed ? "DISMISSED" : "REGISTERED");
+        alertRepository.save(alert);
+        auditRepository.save(new AuditLog(UUID.randomUUID().toString(), patientId, actor.getId(),
+                dismissed ? "ALERT_DISMISSED" : "ALERT_RESTORED",
+                (dismissed ? "Notificación retirada del panel: " : "Notificación restaurada: ") + alertId));
+        AlertEventDto dto = new AlertEventDto(alert);
+        eventPublishingService.publish(new DomainEventDto(UUID.randomUUID().toString(), "ALERT_UPDATED",
+                patient.getOrganizationId(), patientId, alertId, dto));
+        return dto;
+    }
+
+    @Transactional
     public AlertEventDto acknowledgeAlert(User actor, String patientId, String alertId) {
         Patient patient = authorizationService.authorizePatientAccess(actor, patientId);
 

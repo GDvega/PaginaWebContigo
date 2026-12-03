@@ -14,5 +14,5 @@ export function PatientData({ children }: { children: (view: PatientView) => Rea
   return query.data ? <><ClinicalSyncNotice state={query.data.clinicalSync} />{children(query.data)}</> : <Notice>No hay información disponible.</Notice>;
 }
 export function PageHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
-  return <header className="flex flex-wrap justify-between gap-4 items-start mb-6"><div><h1 className="text-2xl sm:text-3xl font-heading font-bold text-slate-950">{title}</h1><p className="text-slate-600 mt-2 max-w-2xl">{description}</p></div>{action}</header>;
+  return <header className="care-section-header flex flex-wrap justify-between gap-4 items-start mb-6"><div><h1 className="text-2xl sm:text-3xl font-heading font-bold text-slate-950">{title}</h1><p className="text-slate-600 mt-2 max-w-2xl">{description}</p></div>{action}</header>;
 }

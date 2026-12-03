@@ -1,4 +1,4 @@
-import { RefObject } from 'react';
+import { RefObject, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HeartHandshake, LogOut, Link2, Menu, X, ChevronDown, UserRound, Settings2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -14,6 +14,7 @@ export function Navbar({ onOpenLinkModal, menuOpen, onToggleMenu, menuButtonRef 
 }) {
   const { user, logout } = useAuth();
   const { patients, activePatient, setActivePatient } = usePatient();
+  const accountDialog = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isCaregiver = user?.role === 'ROLE_CAREGIVER';
@@ -37,18 +38,22 @@ export function Navbar({ onOpenLinkModal, menuOpen, onToggleMenu, menuButtonRef 
           <ChevronDown size={18} aria-hidden="true" />
         </span>
       </label>}
-      <details className={styles.accountMenu}>
-        <summary><UserRound size={19} aria-hidden="true" /><span>Mi cuenta</span><ChevronDown size={16} aria-hidden="true" /></summary>
-        <div className={styles.accountOptions}>
+      <div className={styles.accountCluster}><ReadingOptions placement="caregiver" />
+      <div className={styles.accountMenu}>
+        <button type="button" className={styles.accountTrigger} aria-haspopup="dialog" onClick={() => accountDialog.current?.showModal()}><UserRound size={19} aria-hidden="true" /><span>Mi cuenta</span><ChevronDown size={16} aria-hidden="true" /></button>
+        <dialog ref={accountDialog} className={styles.accountDialog} aria-labelledby="caregiver-account-title">
+          <header><h2 id="caregiver-account-title">Mi cuenta</h2><button type="button" aria-label="Cerrar Mi cuenta" onClick={() => accountDialog.current?.close()}><X size={20} aria-hidden="true" /></button></header>
+          <div className={styles.accountOptions}>
           <div className={styles.accountIdentity}><strong>{user?.name}</strong><span>{user ? roleNames[user.role] : 'Usuario'}</span></div>
-          {isCaregiver && <button type="button" className={styles.linkButton} data-testid="link-patient" onClick={onOpenLinkModal}><Link2 size={18} aria-hidden="true" /><span>Vincular paciente</span></button>}
-          <Link to="/settings" className={styles.linkButton} onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}><Settings2 size={18} aria-hidden="true" /><span>Preferencias</span></Link>
+          {isCaregiver && <button type="button" className={styles.linkButton} data-testid="link-patient" onClick={() => { accountDialog.current?.close(); onOpenLinkModal(); }}><Link2 size={18} aria-hidden="true" /><span>Vincular paciente</span></button>}
+          <Link to="/settings" className={styles.linkButton} onClick={() => accountDialog.current?.close()}><Settings2 size={18} aria-hidden="true" /><span>Preferencias</span></Link>
           <button type="button" className={styles.logoutButton} data-testid="btn-logout" onClick={() => { logout(); navigate('/login'); }}>
             <LogOut size={19} aria-hidden="true" /><span>Cerrar sesión</span>
           </button>
         </div>
-      </details>
+        </dialog>
+      </div>
     </div>
-    <div className={styles.accessTools}><ReadingOptions placement="caregiver" /></div>
+    </div>
   </header>;
 }

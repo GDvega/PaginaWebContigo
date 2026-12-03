@@ -131,6 +131,23 @@ class SosTextCommunicationIntegrationTest {
     }
 
     @Test
+    void caregiverCanDismissAndRestoreWithoutResolvingTheSos() throws Exception {
+        String patient = login("dacio@contigo.example");
+        String caregiver = login("cuidador@contigo.example");
+        String id = payload(send(patient, "pat_001", Map.of("operationId", UUID.randomUUID().toString()), 200)).get("id").asText();
+        String url = "/api/v1/patients/pat_001/alerts/" + id;
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(url)
+                .header("Authorization", "Bearer " + patient)).andExpect(status().isForbidden());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(url)
+                .header("Authorization", "Bearer " + caregiver)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.notificationStatus").value("DISMISSED"))
+                .andExpect(jsonPath("$.isResolved").value(false));
+        assertThat(alerts.findById(id).orElseThrow().getNotificationStatus()).isEqualTo("DISMISSED");
+        mvc.perform(post(url + "/restore").header("Authorization", "Bearer " + caregiver))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.notificationStatus").value("REGISTERED"));
+    }
+
+    @Test
     void anotherPatientAndCaregiverCannotWriteASos() throws Exception {
         long before = alerts.count();
         String operation = UUID.randomUUID().toString();

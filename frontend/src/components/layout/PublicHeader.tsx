@@ -1,3 +1,4 @@
+import { ReadingOptions } from './ReadingOptions';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, HeartHandshake, Menu, X } from 'lucide-react';
@@ -30,6 +31,7 @@ export function PublicHeader() {
   return <header className={styles.header} data-testid="public-header">
     <div className={styles.inner}>
       <Link to="/landing" className={styles.brand} aria-label="CONTIGO, ir al inicio"><span aria-hidden="true"><HeartHandshake size={25} /></span><strong>CONTIGO</strong></Link>
+      <ReadingOptions placement="public" />
       <button ref={toggle} type="button" className={styles.toggle} aria-expanded={open} aria-controls="public-navigation" onClick={() => setOpen(value => !value)}>{open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}{open ? 'Cerrar' : 'Menú'}</button>
       <nav ref={region} id="public-navigation" className={styles.navigation} data-open={open} aria-label="Navegación principal">
         {links.map(link => <Link key={link.to} to={link.to} aria-current={current(link.to) ? 'page' : undefined} onClick={() => setOpen(false)}>{link.label}</Link>)}

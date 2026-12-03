@@ -74,7 +74,7 @@ test('T5: fallo de red conserva revisión y reintento usa la misma operación', 
 
 test('T5: un gesto tiene controles equivalentes y nunca guarda por sí solo', async ({ page }) => {
   await login(page); await page.getByTestId('input-systolic').fill('122');
-  const strip=page.getByText('Usa los botones o desliza aquí para cambiar de número.',{exact:true});
+  const strip=page.getByTestId('measurement-gesture');
   await strip.evaluate(element => {
     const start = new Touch({identifier:1,target:element,clientX:220,clientY:100});
     const end = new Touch({identifier:1,target:element,clientX:100,clientY:102});

@@ -33,6 +33,7 @@ export interface AlertEvent {
   id: string; patientId: string; patientName: string;
   type: 'MISSED_MEDICATION' | 'PANIC_BUTTON'; title: string; description: string;
   timestamp: string; severity: 'WARNING' | 'CRITICAL' | 'INFO'; isResolved: boolean;
+  notificationStatus?: 'REGISTERED' | 'DELIVERED' | 'ACKNOWLEDGED' | 'DISMISSED';
 }
 export interface ClinicalSettings {
   patientId: string; notifyMissedDoseMinutes: number; voiceVolumeLevel: number;

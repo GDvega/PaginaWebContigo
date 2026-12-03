@@ -62,3 +62,6 @@
 /* When fields stack, their labels no longer need to reserve matching row heights. */
 @container (max-width: 14rem) { .pressureFields .fieldLabel { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { .pulseChevron { transition: none; } }
+
+.touchHint { display: none; }
+@media (any-pointer: coarse) { .touchHint { display: inline; } .keyHint { display: none; } }

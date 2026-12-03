@@ -1,3 +1,4 @@
+import { quantityLabel } from '../../domain/quantity';
 import { PatientData, PageHeader } from '../../components/ui/PatientData';
 import { MedicationImage } from '../../components/ui/MedicationImage';
 import { PrescriptionContext } from '../../components/ui/PrescriptionContext';
@@ -14,8 +15,8 @@ export function MedicationsPage() {
         <p className="text-sm text-slate-600 mt-1">Fuente: receta de la clínica ficticia · actualización {formatDate(m.syncedAt)}.</p>
         <div className="mt-4"><PrescriptionContext diagnosis={m.diagnosis} doctor={m.doctor} /></div>
         <section className="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-4"><h3 className="font-semibold">Cantidad disponible</h3>
-          <p className="text-xl font-bold mt-2">{!stock || stock.quantity === null ? 'Cantidad no registrada' : stock.state === 'DISCREPANCY' ? 'Conteo requiere revisión' : `${stock.quantity} ${stock.unit}`}</p>
-          <p className="text-sm text-slate-600 mt-2">{!stock || stock.daysRemaining === null ? 'No se puede estimar cobertura con los datos actuales.' : `Cobertura estimada: ${stock.daysRemaining} días según la pauta fija.`}</p>
+          <p className="text-xl font-bold mt-2">{!stock || stock.quantity === null ? 'Cantidad no registrada' : stock.state === 'DISCREPANCY' ? 'Conteo requiere revisión' : quantityLabel(stock.quantity, stock.unit)}</p>
+          <p className="text-sm text-slate-600 mt-2">{!stock || stock.daysRemaining === null ? 'No se puede estimar cobertura con los datos actuales.' : `Cobertura estimada: ${quantityLabel(stock.daysRemaining, 'días')} según la pauta fija.`}</p>
           {stock && ['LOW','EMPTY','DISCREPANCY'].includes(stock.state) && <p className="mt-2 font-semibold text-amber-900">{stock.state === 'EMPTY' ? 'Sin unidades registradas. El tratamiento sigue vigente.' : stock.state === 'DISCREPANCY' ? 'La toma declarada no coincide con el conteo. Revise las existencias.' : 'Pocas unidades: revise la reposición.'}</p>}
         </section><SupplyForm medication={m} />
       </article>;

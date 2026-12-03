@@ -1,3 +1,4 @@
+import { quantityLabel } from '../../domain/quantity';
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, CheckCircle2, ChevronRight, CircleAlert, Clock3, FileHeart, HeartPulse, Package, Pill, RefreshCw, ShieldCheck, X } from 'lucide-react';
@@ -54,7 +55,7 @@ export function PatientSummary({ view, compact = false, showSosAlerts = true }: 
   const measurement = showWeight ? weight : latest;
   const appointment = [...view.appointments].filter(item=>item.status==='SCHEDULED' && Date.parse(item.startsAt)>=Date.now()).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];
   const supplies = view.supplies.filter(item=>item.state!=='AVAILABLE').sort((a,b)=>Number(b.state==='EMPTY')-Number(a.state==='EMPTY'));
-  const alerts = view.alerts.filter(item=>!item.isResolved && (showSosAlerts || item.type !== 'PANIC_BUTTON')).sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+  const alerts = view.alerts.filter(item=>!item.isResolved && item.notificationStatus !== 'DISMISSED' && (showSosAlerts || item.type !== 'PANIC_BUTTON')).sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
   const critical = alerts.filter(item=>item.severity==='CRITICAL');
   const otherAlerts = alerts.filter(item=>item.severity!=='CRITICAL');
   const reviewCount = supplies.length+otherAlerts.length;
@@ -85,7 +86,7 @@ export function PatientSummary({ view, compact = false, showSosAlerts = true }: 
       </section>
       <section className={styles.card} aria-labelledby={`${id}-review`} data-testid="dashboard-followups"><div className={styles.cardHeading}><div><h2 id={`${id}-review`}>Para revisar</h2><p>{reviewCount?`${reviewCount} ${reviewCount===1?'pendiente de seguimiento':'pendientes de seguimiento'}`:'Al día con los avisos disponibles.'}</p></div><span className={styles.attentionCount}>{reviewCount}</span></div><div className={styles.attentionList}>{supplies.map(supply=>{
         const medication=view.medications.find(item=>item.id===supply.medicationId);
-        const description=supply.state==='UNKNOWN'?'Falta registrar cuántas unidades hay.':supply.state==='DISCREPANCY'?'El conteo no coincide. Revisa las unidades.':supply.state==='EMPTY'?'No quedan unidades disponibles.':`${supply.quantity} ${supply.unit} disponibles${supply.daysRemaining==null?'.':` · estimación: ${supply.daysRemaining} días.`}`;
+        const description=supply.quantity===null || supply.state==='UNKNOWN'?'Falta registrar cuántas unidades hay.':supply.state==='DISCREPANCY'?'El conteo no coincide. Revisa las unidades.':supply.state==='EMPTY'?'No quedan unidades disponibles.':`${quantityLabel(supply.quantity, supply.unit)} ${supply.quantity === 1 ? 'disponible' : 'disponibles'}${supply.daysRemaining==null?'.':` · estimación: ${quantityLabel(supply.daysRemaining, 'días')}.`}`;
         return <article className={styles.stockNotice} key={supply.medicationId}><span className={styles.noticeIcon}><Package size={19} aria-hidden="true" /></span><div><h3>{medication?.name || 'Medicamento'}</h3><p>{description}</p><Link to="/medications">Revisar existencias<ArrowRight size={16} aria-hidden="true" /></Link></div></article>;
       })}{otherAlerts.map(notice)}{!reviewCount && <div className={styles.noAlerts}><ShieldCheck size={30} aria-hidden="true" /><strong>Sin avisos adicionales</strong><p>Las solicitudes SOS y los avisos prioritarios aparecen por separado.</p></div>}</div></section>
     </div>

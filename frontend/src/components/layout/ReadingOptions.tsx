@@ -10,7 +10,7 @@ import styles from './ReadingOptions.module.css';
 import { useAppDialogFrame } from '../../hooks/useAppDialogFrame';
 
 type ToggleKey = 'contrast' | 'silent' | 'vibration' | 'largeTargets' | 'reducedMotion' | 'pauseUpdates';
-export function ReadingOptions({ placement = 'global' }: { placement?: 'global' | 'patient' | 'caregiver' }) {
+export function ReadingOptions({ placement = 'global' }: { placement?: 'global' | 'public' | 'patient' | 'caregiver' }) {
   const { pathname } = useLocation();
   const preferences = useReadingPreferences();
   const [open, setOpen] = useState(false);
@@ -34,6 +34,26 @@ export function ReadingOptions({ placement = 'global' }: { placement?: 'global' 
     else if (!open && dialog.current?.open) dialog.current.close();
   }, [open]);
   useEffect(() => { dialog.current?.close(); }, [pathname]);
+  useEffect(() => {
+    const panel = dialog.current;
+    const button = trigger.current;
+    if (!open || placement !== 'public' || !panel || !button) return;
+    function align() {
+      if (!panel || !button) return;
+      panel.style.removeProperty('margin');
+      panel.style.removeProperty('inset');
+      const rect = button.getBoundingClientRect();
+      if (window.innerWidth < 700 || panel.offsetHeight + rect.bottom + 20 > window.innerHeight) return;
+      const left = Math.max(12, Math.min(rect.right - panel.offsetWidth, window.innerWidth - panel.offsetWidth - 12));
+      panel.style.margin = '0';
+      panel.style.inset = `${rect.bottom + 8}px auto auto ${left}px`;
+    }
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(panel);
+    window.addEventListener('resize', align);
+    return () => { observer.disconnect(); window.removeEventListener('resize', align); };
+  }, [open, placement]);
   useAppDialogFrame(dialog, open);
   function toggle(key: ToggleKey, value: boolean) {
     setReadingPreferences({ ...preferences, [key]: value });
@@ -45,23 +65,25 @@ export function ReadingOptions({ placement = 'global' }: { placement?: 'global' 
     <span className={styles.switch} aria-hidden="true"><span>{preferences[key] && <Check size={12} />}</span></span>
   </label>;
   const close = () => { setOpen(false); setVibrationStatus(''); };
+  const integrated = placement === 'public' || placement === 'caregiver';
+  const compact = placement === 'public';
+  const label = integrated ? 'Lectura y ayuda' : 'Opciones de lectura';
   const appRoute = ['/patient-app', '/dashboard', '/medications', '/appointments', '/clinical-profile', '/vitals', '/reports', '/settings', '/demo/patient-lab', '/patient-simulator'].some(route => pathname === route || pathname.startsWith(route + '/'));
-  if (placement === 'global' && appRoute) return null;
-  return <div data-reading-placement={placement} className={`${styles.bar} reading-options ${placement === 'patient' ? styles.patientBar : ''} ${placement === 'caregiver' ? styles.caregiverBar : ''} ${pathname === '/clinic' ? styles.clinicBar : ''}`}>
-    {placement !== 'patient' && <a className="skip-link" href="#main-content" onClick={() => document.getElementById('main-content')?.focus()}>Saltar al contenido principal</a>}
+  if (placement === 'global' && (appRoute || ['/clinic', '/login', '/landing'].includes(pathname))) return null;
+  return <div data-reading-placement={placement} className={`${styles.bar} ${integrated ? styles.integrated : ''} reading-options ${placement === 'patient' ? styles.patientBar : ''} ${placement === 'caregiver' ? styles.caregiverBar : ''} ${pathname === '/clinic' ? styles.clinicBar : ''}`}>
     <div className={styles.toolbar}>
       <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="dialog" aria-describedby={`${id}-active`} onClick={() => { setVibrationStatus(''); setOpen(true); }}>
-        <Settings2 size={19} aria-hidden="true" /><span>Opciones de lectura</span>{activeCount > 0 && <span className={styles.count} aria-hidden="true">{activeCount}</span>}
+        <Settings2 size={19} aria-hidden="true" /><span>{label}</span>{activeCount > 0 && <span className={styles.count} aria-hidden="true">{activeCount}</span>}
       </button>
       <span id={`${id}-active`} className="sr-only">{activeCount ? `${activeCount} ajustes activos` : 'Sin ajustes personalizados'}</span>
-      <CommunicationBoard key={pathname} speechEnabled={!preferences.silent} />
-      {placement !== 'patient' && <Link to="/accessibility" className={styles.helpLink}><HelpCircle size={18} aria-hidden="true" /><span>Accesibilidad y ayuda</span></Link>}
+      {!compact && <CommunicationBoard key={pathname} speechEnabled={!preferences.silent} />}
+      {placement === 'global' && <Link to="/accessibility" className={styles.helpLink}><HelpCircle size={18} aria-hidden="true" /><span>Accesibilidad y ayuda</span></Link>}
     </div>
     {preferences.pauseUpdates && <div className={styles.pausedUpdates}>
       <p role="status">Actualizaciones en pausa. El SOS sigue activo.</p>
       <button type="button" onClick={() => { setReadingPreferences({ ...preferences, pauseUpdates: false }); trigger.current?.focus(); }}>Reanudar actualizaciones</button>
     </div>}
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
+    <dialog ref={dialog} className={`${styles.dialog} ${compact ? styles.compactDialog : ''}`} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
       onCancel={event => { event.preventDefault(); close(); }} onClose={() => { setOpen(false); trigger.current?.focus(); }}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
@@ -72,7 +94,7 @@ export function ReadingOptions({ placement = 'global' }: { placement?: 'global' 
       }}>
       <header className={styles.header}>
         <span className={styles.headerIcon} aria-hidden="true"><Settings2 size={24} /></span>
-        <div><p className={styles.eyebrow}>CONTIGO, a tu manera</p><h2 ref={title} id={`${id}-title`} tabIndex={-1}>Opciones de lectura</h2><p id={`${id}-description`}>Ajusta la pantalla y los avisos para usarlos con comodidad.</p></div>
+        <div>{!compact && <p className={styles.eyebrow}>CONTIGO, a tu manera</p>}<h2 ref={title} id={`${id}-title`} tabIndex={-1}>{label}</h2><p id={`${id}-description`}>{compact ? 'Ajusta el tamaño del texto y el contraste.' : 'Ajusta la pantalla y los avisos para usarlos con comodidad.'}</p></div>
         <button type="button" className={styles.close} aria-label="Cerrar opciones de lectura" onClick={close}><X size={20} aria-hidden="true" /></button>
       </header>
       <div className={styles.body} data-dialog-scroll-body>
@@ -84,10 +106,11 @@ export function ReadingOptions({ placement = 'global' }: { placement?: 'global' 
               <span>{value} %</span>{preferences.scale === value && <Check size={16} aria-hidden="true" />}
             </button>)}</div>
           </fieldset>
-          <div className={styles.preview}><span>Así se verá el texto</span><p>Tu información, más fácil de leer.</p></div>
+          {!compact && <div className={styles.preview}><span>Así se verá el texto</span><p>Tu información, más fácil de leer.</p></div>}
           {option('contrast', 'Alto contraste en este dispositivo', 'Distingue mejor el texto y los controles.')}
         </section>
-        <section className={styles.section} aria-labelledby={`${id}-audio`}>
+        {integrated && <Link to="/accessibility" onClick={close} className={styles.helpLink}><HelpCircle size={18} aria-hidden="true" />Accesibilidad y ayuda</Link>}
+        {!compact && <><section className={styles.section} aria-labelledby={`${id}-audio`}>
           <h3 id={`${id}-audio`}><VolumeX size={20} aria-hidden="true" />Sonido y avisos</h3>
           {option('silent', 'Modo sin sonido', 'Detiene la voz. Los avisos siguen por escrito.')}
           {option('vibration', 'Vibración al completar acciones', vibrationSupported ? 'Añade una vibración breve a las confirmaciones.' : 'No disponible en este navegador. Usa los avisos escritos.', !vibrationSupported)}
@@ -103,7 +126,7 @@ export function ReadingOptions({ placement = 'global' }: { placement?: 'global' 
           {option('pauseUpdates', 'Pausar actualizaciones automáticas', 'Mantiene los datos estables mientras lees. El SOS sigue activo y puedes actualizar manualmente.')}
         </section>
         <p className={styles.deviceNote}><ShieldCheck size={18} aria-hidden="true" /><span>Estos ajustes son para este dispositivo. No cambian tu tratamiento.</span></p>
-        <details className={styles.quickHelp}><summary><HelpCircle size={18} aria-hidden="true" />Cómo usar CONTIGO</summary><ol><li>Revisa el nombre, la dosis y la hora del medicamento.</li><li>Elige «Ya la tomé» o «No la tomé». Puedes corregir tu respuesta.</li><li>En «Comunicarme» puedes escribir y mostrar un mensaje a una persona cercana.</li><li>Con SOS puedes avisar al dashboard y pedir hablar o escribir con una persona. La clínica es de demostración.</li></ol><p>También puedes usar el lector de pantalla de tu dispositivo y recorrer los controles con el teclado.</p></details>
+        <details className={styles.quickHelp}><summary><HelpCircle size={18} aria-hidden="true" />Cómo usar CONTIGO</summary><ol><li>Revisa el nombre, la dosis y la hora del medicamento.</li><li>Elige «Ya la tomé» o «No la tomé». Puedes corregir tu respuesta.</li><li>En «Comunicarme» puedes escribir y mostrar un mensaje a una persona cercana.</li><li>El SOS de prueba registra la hora y avisa al panel del cuidador.</li></ol><p>También puedes usar el lector de pantalla de tu dispositivo y recorrer los controles con el teclado.</p></details></>}
       </div>
       <footer className={styles.footer}>
         <p><CheckCircle2 size={17} aria-hidden="true" />Los cambios se aplican al instante</p>

@@ -93,6 +93,7 @@ export const App: React.FC = () => {
         <BrowserRouter>
           <ScrollToTop />
           <RouteAccessibility />
+          <a className="skip-link" href="#main-content" onClick={() => document.getElementById('main-content')?.focus()}>Saltar al contenido principal</a>
           <ReadingOptions />
           <AuthProvider>
             <PatientProvider>

@@ -17,7 +17,21 @@ const preferencesSchema = z.object({
 });
 export function createDemoService(actor: User, repository: DemoRepository = demoRepository): ContigoService {
   const transaction = repository.transact.bind(repository);
+  const setDismissed = (patientId: string, alertId: string, dismissed: boolean) => transaction(state => {
+    authorize(state, actor, patientId, 'caregiver');
+    const alert = state.alerts.find(item => item.id === alertId && item.patientId === patientId);
+    if (!alert) throw new ServiceError('Alerta no encontrada.', 'NOT_FOUND');
+    if ((alert.notificationStatus === 'DISMISSED') === dismissed) return alert;
+    if (dismissed && (alert.isResolved || alert.type !== 'PANIC_BUTTON')) throw new ServiceError('Solo se pueden eliminar notificaciones SOS pendientes.', 'CONFLICT');
+    alert.notificationStatus = dismissed ? 'DISMISSED' : 'REGISTERED';
+    state.audit.push({ id: crypto.randomUUID(), patientId, actorId: actor.id,
+      kind: dismissed ? 'ALERT_DISMISSED' : 'ALERT_RESTORED', recordedAt: new Date().toISOString(),
+      detail: `${dismissed ? 'Notificación retirada del panel' : 'Notificación restaurada'}: ${alertId}` });
+    return alert;
+  }, true);
   return {
+    dismissAlert: (patientId, alertId) => setDismissed(patientId, alertId, true),
+    restoreAlert: (patientId, alertId) => setDismissed(patientId, alertId, false),
     patients: () => transaction(state => state.patients.filter(p => {
       try { authorize(state, actor, p.id); return true; } catch { return false; }
     })),

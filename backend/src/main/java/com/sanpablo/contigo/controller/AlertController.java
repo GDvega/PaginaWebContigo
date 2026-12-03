@@ -50,4 +50,18 @@ public class AlertController {
             @PathVariable("alertId") String alertId) {
         return ResponseEntity.ok(telemetryService.acknowledgeAlert(actor, patientId, alertId));
     }
+
+    @DeleteMapping("/{alertId}")
+    @Operation(summary = "Eliminar notificación", description = "Retira el aviso del panel conservando el registro; no acredita atención del SOS.")
+    public ResponseEntity<AlertEventDto> dismissAlert(@AuthenticationPrincipal User actor,
+            @PathVariable("patientId") String patientId, @PathVariable("alertId") String alertId) {
+        return ResponseEntity.ok(telemetryService.setAlertDismissed(actor, patientId, alertId, true));
+    }
+
+    @PostMapping("/{alertId}/restore")
+    @Operation(summary = "Restaurar notificación eliminada")
+    public ResponseEntity<AlertEventDto> restoreAlert(@AuthenticationPrincipal User actor,
+            @PathVariable("patientId") String patientId, @PathVariable("alertId") String alertId) {
+        return ResponseEntity.ok(telemetryService.setAlertDismissed(actor, patientId, alertId, false));
+    }
 }

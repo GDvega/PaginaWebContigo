@@ -107,7 +107,7 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
 
   return <section className={`measurement-form ${styles.card}`} aria-labelledby={`${prefix}-title`} aria-busy={action.busy}>
     <header className={styles.header}><span className={styles.headerIcon} aria-hidden="true"><HeartPulse size={23} /></span><div>
-      <h3 id={`${prefix}-title`} className={styles.title}>Registrar medición</h3><p className={styles.subtitle}>Una lectura de tu equipo, paso a paso.</p>
+      <h3 id={`${prefix}-title`} className={styles.title}>Registrar medición</h3><p className={styles.subtitle}>{guided ? 'Una lectura de tu equipo, paso a paso.' : 'Ingresa los valores juntos y revísalos antes de guardar.'}</p>
     </div></header>
     {!saved && !review && <div className={styles.modeSwitch} role="group" aria-label="Forma de registrar la medición"><button type="button" aria-pressed={guided} onClick={() => changeMode(true)}>Paso a paso</button><button type="button" aria-pressed={!guided} onClick={() => changeMode(false)}>Todos los campos</button></div>}
     {!saved && <ol className={styles.steps} aria-label="Pasos para registrar una medición"><li aria-current={!review ? 'step' : undefined}><span aria-hidden="true">{review ? <Check size={14} /> : '1'}</span>{guided && !review && type === 'pressure' ? `Número ${step + 1} de 2` : 'Ingresa los valores'}</li><li aria-current={review ? 'step' : undefined}><span aria-hidden="true">2</span>Revisa y guarda</li></ol>}
@@ -120,7 +120,7 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
       <p className={styles.subtitle}>Compáralos con la pantalla de tu equipo.</p></div>
       <div className={styles.reading} id={`${prefix}-review-values`}>
         <p className="font-semibold">{review.type === 'pressure' ? 'Presión arterial' : 'Peso'}</p>
-        <p className="text-3xl font-bold tabular-nums">{review.type === 'pressure' ? <><span className="sr-only">Sistólica </span>{review.systolic}<span aria-hidden="true"> / </span><span className="sr-only">, diastólica </span>{review.diastolic}</> : review.weight}<span className="block text-base font-normal">{review.type === 'pressure' ? 'mmHg' : 'kg'}</span></p>
+        <p className="text-3xl font-bold tabular-nums">{review.type === 'pressure' ? <><span className="block text-base font-normal">Número de arriba</span>{review.systolic}<span className="block text-base font-normal">Número de abajo</span>{review.diastolic}</> : review.weight}<span className="block text-base font-normal">{review.type === 'pressure' ? 'mmHg' : 'kg'}</span></p>
         {review.type === 'pressure' && <p>{review.pulse.trim() ? `Pulso: ${review.pulse} latidos/min` : 'Pulso: no registrado'}</p>}
       </div>
       <button type="button" className={`btn-primary ${styles.fullButton}`} disabled={action.busy} data-testid="btn-confirm-vitals" onClick={() => void submit(review)}>{action.busy ? 'Guardando…' : 'Guardar medición'}<Check size={18} aria-hidden="true" /></button>
@@ -148,13 +148,13 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
           {(!guided || step === 0) && field('systolic')}
           {(!guided || step === 1) && field('diastolic')}
         </div>
-        {guided && <div className={styles.gestureHint} onTouchStart={event => { const touch = event.touches[0]; swipe.current = event.touches.length === 1 ? {x:touch.clientX,y:touch.clientY} : null; }}
+        {guided && <div className={styles.gestureHint} data-testid="measurement-gesture" onTouchStart={event => { const touch = event.touches[0]; swipe.current = event.touches.length === 1 ? {x:touch.clientX,y:touch.clientY} : null; }}
           onTouchCancel={() => { swipe.current = null; }} onTouchEnd={event => {
             const start = swipe.current; swipe.current = null; const end = event.changedTouches[0];
             if (!start || !end || event.touches.length || Math.abs(end.clientY - start.y) > 30) return;
             if (end.clientX - start.x < -70 && step === 0) void nextStep();
             if (end.clientX - start.x > 70 && step === 1) previousStep();
-          }}>Usa los botones o desliza aquí para cambiar de número.</div>}
+          }}><span className={styles.touchHint}>Usa los botones o desliza aquí para cambiar de número.</span><span className={styles.keyHint}>Usa los botones para cambiar de número.</span></div>}
         <details ref={pulseDetails} className={styles.pulse} hidden={guided && step === 0}>
           <summary><HeartPulse size={18} aria-hidden="true" /><span>{pulse?.trim() ? `Pulso: ${pulse} · cambiar` : 'Añadir pulso'}<small>Opcional</small></span><ChevronDown size={17} className={styles.pulseChevron} aria-hidden="true" /></summary>
           <div className={styles.pulseContent}>{field('pulse', true)}</div>

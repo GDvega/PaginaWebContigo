@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HeartHandshake, LogOut, Volume2 } from 'lucide-react';
+import { Activity, CalendarDays, Pill, HeartHandshake, LogOut, Volume2 } from 'lucide-react';
 import { User } from '../../types';
 import { usePatientView } from '../../hooks/usePatientView';
 import { speechService } from '../../services/speechService';
@@ -58,16 +58,16 @@ export function PatientAppContent({ actor, patientId, onLogout }: { actor: User;
     </div>
     <div ref={body} id={contentId} className="patient-body p-3.5 sm:p-4 space-y-5" role="region" aria-label="Medicamentos, mediciones y citas del paciente">
       <header className={styles.greeting}>
-        <div><h1>Hola, {firstName}</h1><p className={styles.dayLabel}>Tu cuidado, un paso a la vez.</p></div>
+        <div><h1>Hola, {firstName}</h1><p className={styles.dayLabel}>{next ? `Próxima toma pendiente: ${next.medicationName}, ${next.scheduledTime}.` : 'Sin tomas pendientes para hoy.'}</p></div>
         {!readingPreferences.silent && <button type="button" className={styles.listen} onClick={() => speechService.speak(`Hola ${firstName}. ${next ? `Dosis programada: ${next.medicationName}, ${next.dosage}, a las ${next.scheduledTime}. ${next.instructions || ''}` : 'No tienes dosis pendientes para hoy.'}`)}>
           <Volume2 className="w-5 h-5 shrink-0" aria-hidden="true" /><span>Escuchar</span>
         </button>}
         {readingPreferences.silent && <p className="text-sm font-semibold text-forest-800">Modo sin sonido · información por escrito</p>}
       </header>
       <nav className={styles.shortcuts} aria-label="Ir a una tarea">
-        <a href={`#${medicationHeadingId}`} onClick={() => heading.current?.focus()}>Medicamentos</a>
-        <a href={`#${measurementHeadingId}`} onClick={() => document.getElementById(measurementHeadingId)?.focus()}>Registrar medición</a>
-        <a href={`#${appointmentHeadingId}`} onClick={() => document.getElementById(appointmentHeadingId)?.focus()}>Ver mis citas</a>
+        <a href={`#${medicationHeadingId}`} onClick={() => heading.current?.focus()}><Pill size={20} aria-hidden="true" />Medicamentos</a>
+        <a href={`#${measurementHeadingId}`} onClick={() => document.getElementById(measurementHeadingId)?.focus()}><Activity size={20} aria-hidden="true" />Registrar medición</a>
+        <a href={`#${appointmentHeadingId}`} onClick={() => document.getElementById(appointmentHeadingId)?.focus()}><CalendarDays size={20} aria-hidden="true" />Ver mis citas</a>
       </nav>
       {confirmation && <div ref={confirmationRef} tabIndex={-1} role="status" aria-live="polite" className="panel border-emerald-600 bg-emerald-50 p-4 space-y-3">
         <p className="font-semibold text-emerald-950">{confirmation}</p>

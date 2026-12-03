@@ -6,7 +6,7 @@ import { MeasurementCharts } from './MeasurementCharts';
 export function VitalsPage() {
   const { user } = useAuth(); const [days, setDays] = useState(30);
   return <PatientData>{view => <>
-    <PageHeader title="Gráficas y mediciones" description="Registros fechados y con procedencia. La última lectura se selecciona por fecha, sin valores de respaldo ficticios." />
+    <PageHeader title="Gráficas y mediciones" description="Consulta las últimas lecturas y cómo han cambiado con el tiempo." />
     <div className="bg-white border border-slate-200/90 rounded-2xl p-4 mb-5 flex flex-wrap items-center gap-4 shadow-xs">
       <img
         src="/images/blood_pressure.jpg"

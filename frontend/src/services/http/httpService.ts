@@ -29,6 +29,8 @@ export function createHttpService(): ContigoService {
   return {
     patients: () => fetchApi<Patient[]>('/patients'),
     alerts: (patientId, signal) => fetchApi<AlertEvent[]>(`/patients/${encodeURIComponent(patientId)}/alerts`, { signal }),
+    dismissAlert: (patientId, alertId) => fetchApi<AlertEvent>(`/patients/${encodeURIComponent(patientId)}/alerts/${encodeURIComponent(alertId)}`, { method: 'DELETE' }),
+    restoreAlert: (patientId, alertId) => fetchApi<AlertEvent>(`/patients/${encodeURIComponent(patientId)}/alerts/${encodeURIComponent(alertId)}/restore`, { method: 'POST' }),
 
     view: async (patientId: string) => {
       const [view, clinicalSync] = await Promise.all([

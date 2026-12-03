@@ -46,7 +46,10 @@ test('T4/T5: error, corrección, alternativa y conservación de valores', async 
   await page.getByTestId('input-systolic').fill('120'); await page.getByTestId('btn-save-vitals').click();
   await expect(page.getByTestId('input-diastolic')).toBeFocused();
   await page.getByTestId('input-diastolic').fill('140'); await page.getByTestId('btn-save-vitals').click();
-  await expect(page.getByText('El número de abajo debe ser menor que el de arriba. Revisa ambos.',{exact:true})).toBeVisible();
+  await expect(page.getByText('El número de abajo debe ser menor que el de arriba. Compara ambos con tu tensiómetro y corrige el que copiaste mal.',{exact:true})).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Lectura pendiente de corrección' })).toBeVisible();
+  await expect(page.getByTestId('input-diastolic')).toHaveValue('140');
+  await expect(page.getByTestId('btn-confirm-vitals')).toHaveCount(0);
   await page.getByTestId('input-diastolic').fill('80'); await page.getByTestId('btn-save-vitals').click();
   await expect(page.getByTestId('measurement-review')).toContainText('120');
   await page.getByRole('button',{name:'Corregir números',exact:true}).click();

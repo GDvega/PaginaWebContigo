@@ -1,4 +1,4 @@
-﻿import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -142,7 +142,7 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
         </div>
       </fieldset>
       <p id={hintId} className={styles.instruction}>{type === 'pressure' ? 'Copia los dos números de tu tensiómetro.' : 'Copia el peso que muestra tu balanza.'}</p>
-      {Object.keys(errors).length > 0 && <p role="alert" className="font-semibold text-rose-900">Revisa los números marcados para continuar.</p>}
+      {Object.keys(errors).length > 0 && <p role="alert" className="font-semibold text-rose-900">{type === 'pressure' ? 'Lectura pendiente de corrección. Comprueba los valores en tu tensiómetro y edita el campo correspondiente.' : 'Revisa los números marcados para continuar.'}</p>}
       {type === 'pressure' ? <>
         <div className={guided ? styles.guidedFields : styles.pressureFields}>
           {(!guided || step === 0) && field('systolic')}

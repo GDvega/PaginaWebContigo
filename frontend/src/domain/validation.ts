@@ -27,6 +27,6 @@ export const measurementFormInput = z.object({
     : weightInput.safeParse({ weightKg: number(value.weight.replace(',', '.')), recordedAt: new Date().toISOString() });
   if (!result.success) for (const issue of result.error.issues) ctx.addIssue({ code: 'custom',
     path: issue.path[0] === 'weightKg' ? ['weight'] : issue.path,
-    message: issue.code === 'custom' ? 'El número de abajo debe ser menor que el de arriba. Revisa ambos.' : 'Revisa este número en tu equipo y escríbelo de nuevo.',
+    message: issue.code === 'custom' ? 'El número de abajo debe ser menor que el de arriba. Compara ambos con tu tensiómetro y corrige el que copiaste mal.' : 'Revisa este número en tu equipo y escríbelo de nuevo.',
   });
 });

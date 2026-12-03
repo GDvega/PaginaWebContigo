@@ -113,6 +113,15 @@ describe('mediciones, vinculación e historial', () => {
     expect((await caregiver.view(patientId)).pressures).toHaveLength(8);
     await expect(patient.pressure(patientId, { ...input, systolic: 130 }, 'pressure')).rejects.toMatchObject({ code: 'CONFLICT' });
   });
+  it.each([[90,60,false],[119,79,false],[120,79,true],[119,80,true],[89,65,true],[100,59,true]])(
+    'notifica una sola vez al cuidador según la lectura %i/%i', async (systolic, diastolic, expected) => {
+      const input = { systolic, diastolic, recordedAt: new Date().toISOString() };
+      await patient.pressure(patientId, input, 'threshold');
+      await patient.pressure(patientId, input, 'threshold');
+      const alerts = (await caregiver.alerts(patientId)).filter(item => item.type === 'PRESSURE_RANGE');
+      expect(alerts).toHaveLength(expected ? 1 : 0);
+      if (expected) expect(alerts[0]).toMatchObject({ patientId, timestamp: input.recordedAt, severity: 'WARNING' });
+    });
   it('rechaza lecturas incorrectas y conserva el peso clínico al registrar peso doméstico', async () => {
     await expect(patient.pressure(patientId, { systolic: 70, diastolic: 120, recordedAt: new Date().toISOString() }, 'bad')).rejects.toThrow();
     const before = await patient.view(patientId);

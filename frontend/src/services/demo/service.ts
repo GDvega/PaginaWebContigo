@@ -1,3 +1,4 @@
+import { outsidePressureReference } from '../../domain/pressure';
 import { z } from 'zod';
 import { ContigoService, PatientView } from '../contracts';
 import { ClinicalSettings, User } from '../../types';
@@ -22,7 +23,7 @@ export function createDemoService(actor: User, repository: DemoRepository = demo
     const alert = state.alerts.find(item => item.id === alertId && item.patientId === patientId);
     if (!alert) throw new ServiceError('Alerta no encontrada.', 'NOT_FOUND');
     if ((alert.notificationStatus === 'DISMISSED') === dismissed) return alert;
-    if (dismissed && (alert.isResolved || alert.type !== 'PANIC_BUTTON')) throw new ServiceError('Solo se pueden eliminar notificaciones SOS pendientes.', 'CONFLICT');
+    if (dismissed && (alert.isResolved || (alert.type !== 'PANIC_BUTTON' && alert.type !== 'PRESSURE_RANGE'))) throw new ServiceError('Solo se pueden eliminar notificaciones pendientes.', 'CONFLICT');
     alert.notificationStatus = dismissed ? 'DISMISSED' : 'REGISTERED';
     state.audit.push({ id: crypto.randomUUID(), patientId, actorId: actor.id,
       kind: dismissed ? 'ALERT_DISMISSED' : 'ALERT_RESTORED', recordedAt: new Date().toISOString(),
@@ -63,7 +64,7 @@ export function createDemoService(actor: User, repository: DemoRepository = demo
     }),
     respond: input => transaction(state => applyResponse(state, actor, input), true),
     pressure: (patientId, input, operationId) => transaction(state => {
-      authorize(state, actor, patientId, 'patient');
+      const patient = authorize(state, actor, patientId, 'patient');
       const value = pressureInput.parse(input);
       const key = `${actor.id}:pressure:${operationId}`, fingerprint = JSON.stringify({ patientId, ...value });
       if (state.operations[key]) {
@@ -74,6 +75,12 @@ export function createDemoService(actor: User, repository: DemoRepository = demo
         actorId: actor.id, receivedAt: new Date().toISOString(), recordedVia: 'MANUAL_PATIENT' as const,
         source: 'HOME' as const, status: 'UNCLASSIFIED' as const };
       state.pressures.push(record);
+      if (outsidePressureReference(value.systolic, value.diastolic)) {
+        state.alerts.push({ id: crypto.randomUUID(), patientId, patientName: patient.fullName,
+          type: 'PRESSURE_RANGE', title: 'Presión fuera del rango de referencia',
+          description: `Sistólica: ${value.systolic} · Diastólica: ${value.diastolic} mmHg.`,
+          timestamp: value.recordedAt, severity: 'WARNING', isResolved: false, notificationStatus: 'REGISTERED' });
+      }
       state.operations[key] = { fingerprint, resourceId: record.id };
       state.audit.push({ id: crypto.randomUUID(), patientId, actorId: actor.id, kind: 'MEASUREMENT_RECORDED',
         recordedAt: record.receivedAt, detail: `Presión ${value.systolic}/${value.diastolic} mmHg · registro doméstico` });

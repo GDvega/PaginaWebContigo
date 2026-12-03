@@ -71,7 +71,7 @@ test('T5: fallo de red conserva revisión y reintento usa la misma operación', 
   });
   await page.getByTestId('btn-confirm-vitals').click(); await expect(page.getByRole('alert').filter({hasText:'Puedes volver a intentar guardar'})).toBeVisible();
   await expect(page.getByTestId('measurement-review')).toContainText('121');
-  await page.getByTestId('btn-confirm-vitals').click(); await expect(page.getByText('Medición guardada. Tu cuidador ya puede consultarla.',{exact:true})).toBeVisible();
+  await page.getByTestId('btn-confirm-vitals').click(); await expect(page.getByText('Medición guardada. Presión fuera del rango de referencia. Se registró un aviso para tu cuidador.',{exact:true})).toBeVisible();
   expect(operations).toHaveLength(2); expect(operations[0]).toBe(operations[1]);
 });
 
@@ -207,7 +207,7 @@ test('T5: guardar con teclado persiste en el servidor y se consulta desde el cui
     await page.keyboard.press('Enter');
     const saved = await response; expect(saved.status()).toBeLessThan(300);
     const record = await saved.json(); expect(record.id).toBeTruthy();
-    await expect(page.getByText('Medición guardada. Tu cuidador ya puede consultarla.', { exact: true })).toBeFocused();
+    await expect(page.getByText('Medición guardada. Presión fuera del rango de referencia. Se registró un aviso para tu cuidador.', { exact: true })).toBeFocused();
     await login(panel, true);
     const refreshed = panel.waitForResponse(r => r.url().endsWith('/patients/pat_001/dashboard'));
     await panel.reload(); const data = await (await refreshed).json();

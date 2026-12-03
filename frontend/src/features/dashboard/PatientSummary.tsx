@@ -55,7 +55,7 @@ export function PatientSummary({ view, compact = false, showSosAlerts = true }: 
   const measurement = showWeight ? weight : latest;
   const appointment = [...view.appointments].filter(item=>item.status==='SCHEDULED' && Date.parse(item.startsAt)>=Date.now()).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt))[0];
   const supplies = view.supplies.filter(item=>item.state!=='AVAILABLE').sort((a,b)=>Number(b.state==='EMPTY')-Number(a.state==='EMPTY'));
-  const alerts = view.alerts.filter(item=>!item.isResolved && item.notificationStatus !== 'DISMISSED' && (showSosAlerts || item.type !== 'PANIC_BUTTON')).sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+  const alerts = view.alerts.filter(item=>!item.isResolved && item.notificationStatus !== 'DISMISSED' && (showSosAlerts || (item.type !== 'PANIC_BUTTON' && item.type !== 'PRESSURE_RANGE'))).sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
   const critical = alerts.filter(item=>item.severity==='CRITICAL');
   const otherAlerts = alerts.filter(item=>item.severity!=='CRITICAL');
   const reviewCount = supplies.length+otherAlerts.length;

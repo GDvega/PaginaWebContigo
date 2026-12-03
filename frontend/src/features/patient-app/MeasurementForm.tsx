@@ -7,6 +7,7 @@ import { User } from '../../types';
 import { serviceFor } from '../../services/apiClient';
 import { useAction } from '../../hooks/useAction';
 import { PressureInput } from '../../services/contracts';
+import { outsidePressureReference } from '../../domain/pressure';
 import { measurementFormInput } from '../../domain/validation';
 import styles from './MeasurementForm.module.css';
 
@@ -26,6 +27,7 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
   });
   const type = useWatch({ control, name: 'type' });
   const pulse = useWatch({ control, name: 'pulse' });
+  const [pressureAlert, setPressureAlert] = useState(false);
   const [saved, setSaved] = useState(false);
   const [review, setReview] = useState<FormInput | null>(null);
   const [guided, setGuided] = useState(true);
@@ -70,6 +72,7 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
       reset({ type: value.type, ...blank });
       pending.current = undefined;
       setReview(null);
+      setPressureAlert(value.type === 'pressure' && outsidePressureReference(input.systolic, input.diastolic));
       setSaved(true);
       setStep(0);
     }
@@ -113,7 +116,7 @@ export function MeasurementForm({ actor, patientId }: { actor: User; patientId: 
     {!saved && <ol className={styles.steps} aria-label="Pasos para registrar una medición"><li aria-current={!review ? 'step' : undefined}><span aria-hidden="true">{review ? <Check size={14} /> : '1'}</span>{guided && !review && type === 'pressure' ? `Número ${step + 1} de 2` : 'Ingresa los valores'}</li><li aria-current={review ? 'step' : undefined}><span aria-hidden="true">2</span>Revisa y guarda</li></ol>}
     {saved ? <div className={styles.success}>
       <CheckCircle2 className="w-10 h-10 text-emerald-800 mx-auto" aria-hidden="true" />
-      <p ref={savedMessage} tabIndex={-1} role="status" className="font-semibold text-emerald-900">Medición guardada. Tu cuidador ya puede consultarla.</p>
+      <p ref={savedMessage} tabIndex={-1} role="status" className="font-semibold text-emerald-900">Medición guardada. {pressureAlert ? 'Presión fuera del rango de referencia. Se registró un aviso para tu cuidador.' : 'Tu cuidador ya puede consultarla.'}</p>
       <button type="button" className={`btn-secondary ${styles.fullButton}`} onClick={() => { setSaved(false); requestAnimationFrame(() => setFocus(type === 'weight' ? 'weight' : 'systolic')); }}>Registrar otra medición</button>
     </div> : review ? <div className={styles.review} data-testid="measurement-review">
       <div><h4 ref={reviewHeading} tabIndex={-1} className={styles.reviewTitle} aria-describedby={`${prefix}-review-values`}>¿Los valores son correctos?</h4>

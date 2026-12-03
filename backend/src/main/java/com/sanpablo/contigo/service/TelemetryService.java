@@ -117,7 +117,18 @@ public class TelemetryService {
         log.setStatus("UNCLASSIFIED");
         log.setNotes(req.getNotes());
 
+        if (log.getSystolic() <= log.getDiastolic()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Compara ambos valores con tu tensiómetro.");
+        }
         log = bpRepository.save(log);
+        if (log.getSystolic() < 90 || log.getSystolic() >= 120 || log.getDiastolic() < 60 || log.getDiastolic() >= 80) {
+            AlertEvent alert = alertRepository.save(new AlertEvent(UUID.randomUUID().toString(), patientId,
+                    patient.getFullName(), "PRESSURE_RANGE", "Presión fuera del rango de referencia",
+                    "Sistólica: " + log.getSystolic() + " · Diastólica: " + log.getDiastolic() + " mmHg.",
+                    log.getRecordedAt(), "WARNING"));
+            eventPublishingService.publish(new DomainEventDto(UUID.randomUUID().toString(), "ALERT_CREATED",
+                    patient.getOrganizationId(), patientId, alert.getId(), new AlertEventDto(alert)));
+        }
 
         AuditLog audit = new AuditLog(
                 UUID.randomUUID().toString(),
@@ -286,8 +297,8 @@ public class TelemetryService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Alerta no encontrada"));
         boolean currentlyDismissed = "DISMISSED".equals(alert.getNotificationStatus());
         if (currentlyDismissed == dismissed) return new AlertEventDto(alert);
-        if (dismissed && (alert.isResolved() || !"PANIC_BUTTON".equals(alert.getType()))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se pueden eliminar notificaciones SOS pendientes");
+        if (dismissed && (alert.isResolved() || (!"PANIC_BUTTON".equals(alert.getType()) && !"PRESSURE_RANGE".equals(alert.getType())))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se pueden eliminar notificaciones pendientes");
         }
         // Dismissing a notification must never imply that help was delivered.
         alert.setNotificationStatus(dismissed ? "DISMISSED" : "REGISTERED");

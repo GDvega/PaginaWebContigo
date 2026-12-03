@@ -38,7 +38,7 @@ export function SosAlertInbox() {
         }));
         alerts.push(...batch.flat());
       }
-      return alerts.filter(alert => alert.type === 'PANIC_BUTTON' && !alert.isResolved && alert.notificationStatus !== 'DISMISSED')
+      return alerts.filter(alert => (alert.type === 'PANIC_BUTTON' || alert.type === 'PRESSURE_RANGE') && !alert.isResolved && alert.notificationStatus !== 'DISMISSED')
         .sort((left, right) => Date.parse(right.timestamp) - Date.parse(left.timestamp));
     },
     retry: false, refetchInterval: 3000, refetchIntervalInBackground: true,
@@ -83,16 +83,16 @@ export function SosAlertInbox() {
   return <section className={`${styles.inbox} ${alerts.length ? styles.urgent : ''}`} aria-labelledby={`${id}-title`} data-testid="sos-alerts">
     <div className={styles.heading}>
       <BellRing size={23} aria-hidden="true" />
-      <div><h2 ref={heading} tabIndex={-1} id={`${id}-title`}>Alertas SOS</h2><p role="status">{alerts.length ? `${alerts.length} ${alerts.length === 1 ? 'solicitud de auxilio' : 'solicitudes de auxilio'}` : query.isPending && patients.length ? 'Comprobando alertas…' : 'Sin solicitudes de auxilio pendientes'}</p></div>
+      <div><h2 ref={heading} tabIndex={-1} id={`${id}-title`}>Alertas de seguimiento</h2><p role="status">{alerts.length ? `${alerts.length} ${alerts.length === 1 ? 'aviso pendiente' : 'avisos pendientes'}` : query.isPending && patients.length ? 'Comprobando alertas…' : 'Sin avisos pendientes'}</p></div>
       {alerts.length > 0 && <button type="button" className={styles.action} disabled={busy} onClick={clearVisible}>Eliminar todas</button>}
     </div>
     <div className={styles.feedback}><span role="status">{busy ? 'Actualizando notificaciones…' : notice}</span>
       {undo.length > 0 && <button type="button" className={styles.action} disabled={busy} onClick={() => void changeNotifications(undo, true)}>Deshacer</button>}
     </div>
-    {query.error && <div role="alert" className={styles.error}><p>No se pudo actualizar las alertas SOS.</p><button type="button" onClick={() => void query.refetch()}>Volver a comprobar</button></div>}
-    <ul className={styles.list} aria-live="polite" aria-relevant="additions">{alerts.map(alert => <li key={alert.id} data-testid="sos-alert" data-alert-id={alert.id}>
+    {query.error && <div role="alert" className={styles.error}><p>No se pudieron actualizar las alertas.</p><button type="button" onClick={() => void query.refetch()}>Volver a comprobar</button></div>}
+    <ul className={styles.list} aria-live="polite" aria-relevant="additions">{alerts.map(alert => <li key={alert.id} data-testid={alert.type === 'PRESSURE_RANGE' ? 'pressure-alert' : 'sos-alert'} data-alert-id={alert.id}>
       <ShieldAlert size={24} aria-hidden="true" />
-      <div><strong>{alert.patientName || patients.find(patient => patient.id === alert.patientId)?.fullName || 'Paciente'}</strong><p>Solicitó auxilio con el botón SOS.</p><time dateTime={alert.timestamp}>Solicitado el {formatSosTimestamp(alert.timestamp)}</time>
+      <div><strong>{alert.patientName || patients.find(patient => patient.id === alert.patientId)?.fullName || 'Paciente'}</strong><p>{alert.type === 'PRESSURE_RANGE' ? `${alert.title}. ${alert.description}` : 'Solicitó auxilio con el botón SOS.'}</p><time dateTime={alert.timestamp}>{alert.type === 'PRESSURE_RANGE' ? 'Medición del' : 'Solicitado el'} {formatSosTimestamp(alert.timestamp)}</time>
         <button type="button" className={styles.action} disabled={busy} aria-label={`Eliminar notificación de ${alert.patientName || 'paciente'} del ${formatSosTimestamp(alert.timestamp)}`} onClick={() => void changeNotifications([alert])}><Trash2 size={16} aria-hidden="true" />Eliminar</button>
       </div>
     </li>)}</ul>
